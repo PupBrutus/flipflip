@@ -13,6 +13,7 @@ export default class Panning extends React.Component {
     timeToNextFrame: number,
     scene: Scene,
     panFunction: Function,
+    globalBPMMulti?: number,
     image?: HTMLImageElement | HTMLVideoElement | HTMLIFrameElement,
     parentHeight?: number,
     parentWidth?: number,
@@ -287,7 +288,7 @@ export default class Panning extends React.Component {
         duration = Math.floor(Math.abs(Math.sin(Date.now() / sinRate)) * (Math.max(this.props.scene.panDurationMax, 10) - Math.max(this.props.scene.panDurationMin, 10) + 1)) + Math.max(this.props.scene.panDurationMin, 10);
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.panBPMMulti / 10;
+        const bpmMulti = Math.pow(2, this.props.scene.panBPMMulti + (this.props.globalBPMMulti || 0));
         const bpm = this.props.currentAudio ? this.props.currentAudio.bpm : 60;
         duration = 60000 / (bpm * bpmMulti);
         // If we cannot parse this, default to 1s

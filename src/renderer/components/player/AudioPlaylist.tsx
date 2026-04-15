@@ -104,6 +104,7 @@ class AudioPlaylist extends React.Component {
     onAddTracks(playlistIndex: number): void,
     onSourceOptions(audio: Audio): void,
     onUpdateScene(scene: Scene, fn: (scene: Scene) => void): void,
+    globalBPMMulti?: number,
     persist?: boolean,
     shorterSeek?: boolean,
     showMsTimestamp?: boolean,
@@ -152,6 +153,7 @@ class AudioPlaylist extends React.Component {
             shorterSeek={this.props.shorterSeek}
             showMsTimestamp={this.props.showMsTimestamp}
             startPlaying={this.props.startPlaying}
+            globalBPMMulti={this.props.globalBPMMulti}
             playTrack={this.props.playTrack}
             nextTrack={this.nextTrack.bind(this)}
             prevTrack={this.prevTrack.bind(this)}

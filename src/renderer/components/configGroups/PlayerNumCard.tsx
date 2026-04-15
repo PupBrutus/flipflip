@@ -1,8 +1,9 @@
 import * as React from "react";
 
-import {Grid, InputAdornment, TextField, Theme, Tooltip, Typography} from "@mui/material";
+import {Grid, InputAdornment, Slider, TextField, Theme, Tooltip, Typography} from "@mui/material";
 
 import {DisplaySettings} from "../../data/Config";
+import {BPMMultis, bpmMultiLabel} from "../../data/const";
 import LibrarySearch from "../library/LibrarySearch";
 import LibrarySource from "../../data/LibrarySource";
 import Tag from "../../data/Tag";
@@ -110,6 +111,25 @@ class PlayerNumCard extends React.Component {
           </Tooltip>
         </Grid>
         <Grid item xs={12}>
+          <Tooltip disableInteractive placement={"top"} title="Scales all incoming audio BPM values globally before any scene-level BPM adjustments. Use this to tame high-BPM tracks for slideshow use.">
+            <div>
+              <Typography id="global-bpm-multi-slider" variant="caption" className={classes.grey}>
+                Global BPM Multiplier: {bpmMultiLabel(this.props.settings.globalBPMMulti as number)}
+              </Typography>
+              <Slider
+                min={BPMMultis[0]}
+                max={BPMMultis[BPMMultis.length - 1]}
+                step={1}
+                marks={BPMMultis.map((v) => ({value: v, label: bpmMultiLabel(v)}))}
+                value={this.props.settings.globalBPMMulti as number}
+                onChange={this.onSliderChange.bind(this, 'globalBPMMulti')}
+                valueLabelDisplay={'auto'}
+                valueLabelFormat={bpmMultiLabel}
+                aria-labelledby="global-bpm-multi-slider"/>
+            </div>
+          </Tooltip>
+        </Grid>
+        <Grid item xs={12}>
           <Tooltip disableInteractive placement={"top"} title="The following tags/types will be ignored when using a Scene Generator. This setting overrides any generator rules.">
             <div>
               <Typography variant="caption" className={classes.grey}>Ignored Tags/Types</Typography>
@@ -132,6 +152,10 @@ class PlayerNumCard extends React.Component {
 
   onSelectTags(selectedTags: Array<string>) {
     this.changeKey('ignoredTags', selectedTags);
+  }
+
+  onSliderChange(key: string, e: Event, value: number) {
+    this.changeKey(key, value);
   }
 
   blurIntKey(key: string, e: MouseEvent) {

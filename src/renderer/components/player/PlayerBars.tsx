@@ -589,6 +589,7 @@ class PlayerBars extends React.Component {
                       scenePaths={this.props.historyPaths}
                       startPlaying
                       persist={this.props.persistAudio}
+                      globalBPMMulti={this.props.config.displaySettings.globalBPMMulti}
                       onUpdateScene={this.props.onUpdateScene.bind(this)}
                       goBack={this.navigateBack.bind(this)}
                       orderAudioTags={this.orderAudioTags.bind(this)}

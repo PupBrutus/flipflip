@@ -12,6 +12,7 @@ export default class Slide extends React.Component {
     scene: Scene,
     timeToNextFrame: number,
     currentAudio: Audio,
+    globalBPMMulti?: number,
     children?: React.ReactNode,
   };
 
@@ -40,7 +41,7 @@ export default class Slide extends React.Component {
         slideDuration = Math.floor(Math.abs(Math.sin(Date.now() / sinRate)) * (this.props.scene.slideDurationMax - this.props.scene.slideDurationMin + 1)) + this.props.scene.slideDurationMin;
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.slideBPMMulti / 10;
+        const bpmMulti = Math.pow(2, this.props.scene.slideBPMMulti + (this.props.globalBPMMulti || 0));
         const bpm = this.props.currentAudio ? this.props.currentAudio.bpm : 60;
         slideDuration = 60000 / (bpm * bpmMulti);
         // If we cannot parse this, default to 1s

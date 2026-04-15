@@ -24,7 +24,7 @@ import withStyles from '@mui/styles/withStyles';
 
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 
-import {EA, HTF, SDT, TF, VTF} from "../../data/const";
+import {BPMMultis, bpmMultiLabel, EA, HTF, SDT, TF, VTF} from "../../data/const";
 import { SceneSettings } from "../../data/Config";
 import en from "../../data/en";
 import Scene from "../../data/Scene";
@@ -467,15 +467,17 @@ class ZoomMoveCard extends React.Component {
                 </Collapse>
                 <Collapse in={this.props.scene.transTF == TF.bpm} className={classes.fullWidth}>
                   <Typography variant="caption" component="div" color="textSecondary">
-                    BPM Multiplier {this.props.scene.transBPMMulti / 10}x
+                    BPM Multiplier: {bpmMultiLabel(this.props.scene.transBPMMulti)}
                   </Typography>
                   <Slider
-                    min={1}
-                    max={100}
-                    defaultValue={transBPMMulti}
-                    onChangeCommitted={this.onSliderChange.bind(this, 'transBPMMulti')}
+                    min={BPMMultis[0]}
+                    max={BPMMultis[BPMMultis.length - 1]}
+                    step={1}
+                    marks={BPMMultis.map((v) => ({value: v, label: bpmMultiLabel(v)}))}
+                    value={transBPMMulti}
+                    onChange={this.onSliderChange.bind(this, 'transBPMMulti')}
                     valueLabelDisplay={'auto'}
-                    valueLabelFormat={(v) => (v / 10) + "x"}
+                    valueLabelFormat={bpmMultiLabel}
                     aria-labelledby="trans-bpm-multi-slider" />
                 </Collapse>
                 <Collapse in={this.props.scene.transTF == TF.constant} className={classes.fullWidth}>

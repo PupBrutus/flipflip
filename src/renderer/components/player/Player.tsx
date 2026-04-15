@@ -270,6 +270,7 @@ export default class Player extends React.Component {
             toggleStrobe={this._toggleStrobe}
             timeToNextFrame={this.state.timeToNextFrame}
             scene={this.props.scene}
+            globalBPMMulti={this.props.config.displaySettings.globalBPMMulti}
           />
         )}
         {!this.state.hasStarted && !this.state.isEmpty && !this.props.scene.downloadScene && (
@@ -576,6 +577,7 @@ export default class Player extends React.Component {
             scene={this.props.scene}
             timeToNextFrame={this.state.timeToNextFrame}
             persist={this.state.persistText}
+            globalBPMMulti={this.props.config.displaySettings.globalBPMMulti}
             getTags={this.props.getTags.bind(this)}
             goBack={this.props.goBack.bind(this)}
             orderScriptTags={this.orderScriptTags.bind(this)}

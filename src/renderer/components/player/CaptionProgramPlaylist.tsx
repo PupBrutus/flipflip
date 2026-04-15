@@ -23,6 +23,7 @@ export default class CaptionProgramPlaylist extends React.Component {
     orderScriptTags(script: CaptionScript): void,
     playNextScene(): void,
     jumpToHack?: ChildCallbackHack,
+    globalBPMMulti?: number,
     persist?: boolean,
     advance?(): void,
     getCurrentTimestamp?(): number,
@@ -56,6 +57,7 @@ export default class CaptionProgramPlaylist extends React.Component {
         currentImage={this.props.currentImage}
         jumpToHack={this.props.jumpToHack}
         advance={this.props.advance}
+        globalBPMMulti={this.props.globalBPMMulti}
         onError={this.props.onError}/>
     );
   }

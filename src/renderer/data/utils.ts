@@ -132,7 +132,7 @@ export function getTimingFromString(tf: string): string {
 }
 
 export function getTimeout(tf: string, c: number, min: number, max: number, sinRate: number,
-                           audio: Audio, bpmMulti: number, timeToNextFrame: number): number {
+                           audio: Audio, bpmMulti: number, timeToNextFrame: number, globalBPMMulti: number = 0): number {
   let timeout = null;
   switch (tf) {
     case TF.random:
@@ -149,7 +149,9 @@ export function getTimeout(tf: string, c: number, min: number, max: number, sinR
       if (!audio) {
         timeout = 1000;
       } else {
-        timeout = 60000 / (audio.bpm * bpmMulti);
+        const globalMulti = Math.pow(2, globalBPMMulti);
+        const sceneMulti = Math.pow(2, bpmMulti);
+        timeout = 60000 / (audio.bpm * globalMulti * sceneMulti);
         // If we cannot parse this, default to 1s
         if (!timeout) {
           timeout = 1000;
@@ -1023,37 +1025,37 @@ let captionProgramDefaults = {
 
   blinkDuration: [200, 500],
   blinkWaveRate: 100,
-  blinkBPMMulti: 1,
+  blinkBPMMulti: 0,
   blinkTF: TF.constant,
 
   blinkDelay: [80, 200],
   blinkDelayWaveRate: 100,
-  blinkDelayBPMMulti: 1,
+  blinkDelayBPMMulti: 0,
   blinkDelayTF: TF.constant,
 
   blinkGroupDelay: [1200, 2000],
   blinkGroupDelayWaveRate: 100,
-  blinkGroupDelayBPMMulti: 1,
+  blinkGroupDelayBPMMulti: 0,
   blinkGroupDelayTF: TF.constant,
 
   captionDuration: [2000, 4000],
   captionWaveRate: 100,
-  captionBPMMulti: 1,
+  captionBPMMulti: 0,
   captionTF: TF.constant,
 
   captionDelay: [1200, 2000],
   captionDelayWaveRate: 100,
-  captionDelayBPMMulti: 1,
+  captionDelayBPMMulti: 0,
   captionDelayTF: TF.constant,
 
   countDuration: [600, 1000],
   countWaveRate: 100,
-  countBPMMulti: 1,
+  countBPMMulti: 0,
   countTF: TF.constant,
 
   countDelay: [400, 1000],
   countDelayWaveRate: 100,
-  countDelayBPMMulti: 1,
+  countDelayBPMMulti: 0,
   countDelayTF: TF.constant,
 
   showCountProgress: false,
@@ -1063,7 +1065,7 @@ let captionProgramDefaults = {
 
   countGroupDelay: [1200, 2000],
   countGroupDelayWaveRate: 100,
-  countGroupDelayBPMMulti: 1,
+  countGroupDelayBPMMulti: 0,
   countGroupDelayTF: TF.constant,
 
   blinkY: 0,

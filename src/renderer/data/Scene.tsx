@@ -19,14 +19,14 @@ export default class Scene {
   timingMin = 200;
   timingMax = 1200;
   timingSinRate = 100;
-  timingBPMMulti = 10;
+  timingBPMMulti = 0;
   backForth = false;
   backForthTF = TF.constant;
   backForthConstant = 1000;
   backForthMin = 200;
   backForthMax = 1200;
   backForthSinRate = 100;
-  backForthBPMMulti = 10;
+  backForthBPMMulti = 0;
   imageType = IT.fitBestNoClip;
   backgroundType = BT.blur;
   backgroundColor = "#000000";
@@ -85,7 +85,7 @@ export default class Scene {
   transDurationMin = 1000;
   transDurationMax = 7000;
   transSinRate = 100;
-  transBPMMulti = 10;
+  transBPMMulti = 0;
   transEase = EA.linear;
   transExp = 6;
   transAmp = 20;
@@ -99,7 +99,7 @@ export default class Scene {
   fadeDurationMin = 100;
   fadeDurationMax = 700;
   fadeSinRate = 100;
-  fadeBPMMulti = 10;
+  fadeBPMMulti = 0;
   fadeEase = EA.linear;
   fadeExp = 6;
   fadeAmp = 20;
@@ -114,7 +114,7 @@ export default class Scene {
   slideDurationMin = 100;
   slideDurationMax = 700;
   slideSinRate = 100;
-  slideBPMMulti = 10;
+  slideBPMMulti = 0;
   slideEase = EA.linear;
   slideExp = 6;
   slideAmp = 20;
@@ -130,13 +130,13 @@ export default class Scene {
   strobeTimeMin = 100;
   strobeTimeMax = 300;
   strobeSinRate = 100;
-  strobeBPMMulti = 10;
+  strobeBPMMulti = 0;
   strobeDelayTF = TF.constant;
   strobeDelay = 200;
   strobeDelayMin = 100;
   strobeDelayMax = 300;
   strobeDelaySinRate = 100;
-  strobeDelayBPMMulti = 10;
+  strobeDelayBPMMulti = 0;
   strobeColorType = SC.color;
   strobeColor = "#FFFFFF";
   strobeColorSet: Array<string> = [];
@@ -153,13 +153,13 @@ export default class Scene {
   fadeIODurationMin = 2000;
   fadeIODurationMax = 5000;
   fadeIOSinRate = 100;
-  fadeIOBPMMulti = 10;
+  fadeIOBPMMulti = 0;
   fadeIODelayTF = TF.constant;
   fadeIODelay = 2000;
   fadeIODelayMin = 2000;
   fadeIODelayMax = 5000;
   fadeIODelaySinRate = 100;
-  fadeIODelayBPMMulti = 10;
+  fadeIODelayBPMMulti = 0;
   fadeIOStartEase = EA.linear;
   fadeIOStartExp = 6;
   fadeIOStartAmp = 20;
@@ -177,7 +177,7 @@ export default class Scene {
   panDurationMin = 2000;
   panDurationMax = 5000;
   panSinRate = 100;
-  panBPMMulti = 10;
+  panBPMMulti = 0;
   panHorizTransType = HTF.none;
   panHorizTransImg = false;
   panHorizTransLevel = 10;
@@ -356,20 +356,22 @@ export default class Scene {
       this.textSource = "https://hastebin.com/raw/" + this.textSource;
     }
 
-    if (this.timingBPMMulti <= 0) {
-      this.timingBPMMulti = -1 * (this.timingBPMMulti - 2);
-    }
-    if (this.transBPMMulti <= 0) {
-      this.transBPMMulti = -1 * (this.transBPMMulti - 2);
-    }
-    if (this.fadeBPMMulti <= 0) {
-      this.fadeBPMMulti = -1 * (this.fadeBPMMulti - 2);
-    }
-    if (this.strobeBPMMulti <= 0) {
-      this.strobeBPMMulti = -1 * (this.strobeBPMMulti - 2);
-    }
-    if (this.strobeDelayBPMMulti <= 0) {
-      this.strobeDelayBPMMulti = -1 * (this.strobeDelayBPMMulti - 2);
+    // Migrate old BPM multiplier format to new power-of-2 exponent format
+    // Old format: integer 1-100 (divided by 10 at runtime for 0.1x-10.0x), or legacy negative values
+    // New format: integer -4 to 3 (2^v for 1/16x to 8x)
+    const bpmKeys = ['timingBPMMulti', 'backForthBPMMulti', 'transBPMMulti', 'fadeBPMMulti',
+      'slideBPMMulti', 'fadeIOBPMMulti', 'fadeIODelayBPMMulti', 'panBPMMulti',
+      'strobeBPMMulti', 'strobeDelayBPMMulti'];
+    for (let key of bpmKeys) {
+      // First handle legacy negative format (pre-existing migration)
+      if ((this as any)[key] <= 0 && ((this as any)[key] < -4 || (this as any)[key] > 3)) {
+        (this as any)[key] = -1 * ((this as any)[key] - 2);
+      }
+      // Then convert old integer/10 format to power-of-2 exponent
+      if ((this as any)[key] > 3 || (this as any)[key] < -4) {
+        const oldMulti = (this as any)[key] / 10;
+        (this as any)[key] = Math.max(-4, Math.min(3, Math.round(Math.log2(oldMulti))));
+      }
     }
 
     if (this.audios) {

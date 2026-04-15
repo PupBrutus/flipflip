@@ -12,6 +12,7 @@ export default class ZoomMove extends React.Component {
     reset: boolean
     timeToNextFrame: number,
     currentAudio: Audio,
+    globalBPMMulti?: number,
     children?: React.ReactNode,
   };
 
@@ -92,7 +93,7 @@ export default class ZoomMove extends React.Component {
         transDuration = Math.floor(Math.abs(Math.sin(Date.now() / sinRate)) * (this.props.scene.transDurationMax - this.props.scene.transDurationMin + 1)) + this.props.scene.transDurationMin;
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.transBPMMulti / 10;
+        const bpmMulti = Math.pow(2, this.props.scene.transBPMMulti + (this.props.globalBPMMulti || 0));
         const bpm = this.props.currentAudio ? this.props.currentAudio.bpm : 60;
         transDuration = 60000 / (bpm * bpmMulti);
         // If we cannot parse this, default to 1s

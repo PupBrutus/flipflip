@@ -7,9 +7,9 @@
   "private": true,
   "scripts": {
     "start": "electron ./dist/main.bundle.js",
-    "development": "rimraf dist && webpack --watch --config ./webpack.dev.js --progress --colors",
-    "build": "rimraf dist && webpack --config ./webpack.dev.js --progress --colors",
-    "production": "rimraf dist && webpack --config ./webpack.prod.js --progress --colors"
+    "development": "set NODE_OPTIONS=--openssl-legacy-provider && rimraf dist && webpack --watch --config ./webpack.dev.js --progress --colors",
+    "build": "set NODE_OPTIONS=--openssl-legacy-provider && rimraf dist && webpack --config ./webpack.dev.js --progress --colors",
+    "production": "set NODE_OPTIONS=--openssl-legacy-provider && rimraf dist && webpack --config ./webpack.prod.js --progress --colors"
   },
   "devDependencies": {
     "@babel/core": "^7.18.10",

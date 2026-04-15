@@ -34,7 +34,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import ListIcon from '@mui/icons-material/List';
 
-import {BT, IT, SDT, TF} from "../../data/const";
+import {BPMMultis, bpmMultiLabel, BT, IT, SDT, TF} from "../../data/const";
 import {SceneSettings} from "../../data/Config";
 import SceneSelect from "./SceneSelect";
 import en from "../../data/en";
@@ -202,15 +202,17 @@ class SceneOptionCard extends React.Component {
               </Collapse>
               <Collapse in={this.props.scene.timingFunction == TF.bpm} className={classes.fullWidth}>
                 <Typography variant="caption" component="div" color="textSecondary">
-                  BPM Multiplier {this.props.scene.timingBPMMulti / 10}x
+                  BPM Multiplier: {bpmMultiLabel(this.props.scene.timingBPMMulti)}
                 </Typography>
                 <Slider
-                  min={1}
-                  max={100}
-                  defaultValue={timingBPMMulti}
-                  onChangeCommitted={this.onSliderChange.bind(this, 'timingBPMMulti')}
+                  min={BPMMultis[0]}
+                  max={BPMMultis[BPMMultis.length - 1]}
+                  step={1}
+                  marks={BPMMultis.map((v) => ({value: v, label: bpmMultiLabel(v)}))}
+                  value={timingBPMMulti}
+                  onChange={this.onSliderChange.bind(this, 'timingBPMMulti')}
                   valueLabelDisplay={'auto'}
-                  valueLabelFormat={(v) => (v / 10) + "x"}
+                  valueLabelFormat={bpmMultiLabel}
                   aria-labelledby="scene-bpm-multi-slider"/>
               </Collapse>
               <Collapse in={this.props.scene.timingFunction == TF.constant} className={classes.fullWidth}>
@@ -345,15 +347,17 @@ class SceneOptionCard extends React.Component {
                 </Collapse>
                 <Collapse in={this.props.scene.backForthTF == TF.bpm} className={classes.fullWidth}>
                   <Typography variant="caption" component="div" color="textSecondary">
-                    BPM Multiplier {this.props.scene.backForthBPMMulti / 10}x
+                    BPM Multiplier: {bpmMultiLabel(this.props.scene.backForthBPMMulti)}
                   </Typography>
                   <Slider
-                    min={1}
-                    max={100}
-                    defaultValue={backForthBPMMulti}
-                    onChangeCommitted={this.onSliderChange.bind(this, 'backForthBPMMulti')}
+                    min={BPMMultis[0]}
+                    max={BPMMultis[BPMMultis.length - 1]}
+                    step={1}
+                    marks={BPMMultis.map((v) => ({value: v, label: bpmMultiLabel(v)}))}
+                    value={backForthBPMMulti}
+                    onChange={this.onSliderChange.bind(this, 'backForthBPMMulti')}
                     valueLabelDisplay={'auto'}
-                    valueLabelFormat={(v) => (v / 10) + "x"}
+                    valueLabelFormat={bpmMultiLabel}
                     aria-labelledby="bf-bpm-multi-slider"/>
                 </Collapse>
                 <Collapse in={this.props.scene.backForthTF == TF.constant} className={classes.fullWidth}>

@@ -24,7 +24,7 @@ import withStyles from '@mui/styles/withStyles';
 
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 
-import {EA, HTF, TF, VTF} from "../../data/const";
+import {BPMMultis, bpmMultiLabel, EA, HTF, TF, VTF} from "../../data/const";
 import {SceneSettings} from "../../data/Config";
 import en from "../../data/en";
 import Scene from "../../data/Scene";
@@ -394,15 +394,17 @@ class PanningCard extends React.Component {
                 </Collapse>
                 <Collapse in={this.props.scene.panning && this.props.scene.panTF == TF.bpm} className={classes.fullWidth}>
                   <Typography variant="caption" component="div" color="textSecondary">
-                    BPM Multiplier {this.props.scene.panBPMMulti / 10}x
+                    BPM Multiplier: {bpmMultiLabel(this.props.scene.panBPMMulti)}
                   </Typography>
                   <Slider
-                    min={1}
-                    max={100}
-                    defaultValue={panBPMMulti}
-                    onChangeCommitted={this.onSliderChange.bind(this, 'panBPMMulti')}
+                    min={BPMMultis[0]}
+                    max={BPMMultis[BPMMultis.length - 1]}
+                    step={1}
+                    marks={BPMMultis.map((v) => ({value: v, label: bpmMultiLabel(v)}))}
+                    value={panBPMMulti}
+                    onChange={this.onSliderChange.bind(this, 'panBPMMulti')}
                     valueLabelDisplay={'auto'}
-                    valueLabelFormat={(v) => (v / 10) + "x"}
+                    valueLabelFormat={bpmMultiLabel}
                     aria-labelledby="pan-bpm-multi-slider"/>
                 </Collapse>
                 <Collapse in={this.props.scene.panning && this.props.scene.panTF == TF.constant} className={classes.fullWidth}>

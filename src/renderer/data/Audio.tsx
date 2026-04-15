@@ -17,7 +17,7 @@ export default class Audio {
   tickMinDelay: number = 500;
   tickMaxDelay: number = 5000;
   tickSinRate: number = 100;
-  tickBPMMulti: number = 10;
+  tickBPMMulti: number = 0; // Power-of-2 exponent: 2^0 = 1x
   bpm: number = 0;
 
   thumb: string;
@@ -39,6 +39,18 @@ export default class Audio {
       this.tickMode = "tf.sin";
     } else if (this.tickMode == "at.scene") {
       this.tickMode = "tf.scene";
+    }
+
+    // Migrate old tickBPMMulti format (-8..10) to new power-of-2 exponent format (-4..3)
+    // Old positive (1-10): direct multiplier. Old negative/zero: fraction via 1/(-1*(v-2))
+    if (this.tickBPMMulti > 3 || this.tickBPMMulti < -4) {
+      let oldMulti: number;
+      if (this.tickBPMMulti > 0) {
+        oldMulti = this.tickBPMMulti; // was direct multiplier
+      } else {
+        oldMulti = 1 / (-1 * (this.tickBPMMulti - 2)); // was fraction
+      }
+      this.tickBPMMulti = Math.max(-4, Math.min(3, Math.round(Math.log2(oldMulti))));
     }
   }
 }

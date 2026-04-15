@@ -11,6 +11,7 @@ export default class StrobeImage extends React.Component {
     scene: Scene,
     timeToNextFrame: number,
     currentAudio: Audio,
+    globalBPMMulti?: number,
     children?: React.ReactNode,
   };
 
@@ -36,7 +37,7 @@ export default class StrobeImage extends React.Component {
         duration = Math.floor(Math.abs(Math.sin(Date.now() / sinRate)) * (Math.max(this.props.scene.strobeTimeMax, 10) - Math.max(this.props.scene.strobeTimeMin, 10) + 1)) + Math.max(this.props.scene.strobeTimeMin, 10);
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.strobeBPMMulti / 10;
+        const bpmMulti = Math.pow(2, this.props.scene.strobeBPMMulti + (this.props.globalBPMMulti || 0));
         const bpm = this.props.currentAudio ? this.props.currentAudio.bpm : 60;
         duration = 60000 / (bpm * bpmMulti);
         // If we cannot parse this, default to 1s

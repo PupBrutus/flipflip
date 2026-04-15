@@ -51,6 +51,7 @@ class AudioControl extends React.Component {
     repeat: string,
     scenePaths: Array<any>,
     startPlaying: boolean,
+    globalBPMMulti?: number,
     shorterSeek?: boolean,
     showMsTimestamp?: boolean,
     onAudioSliderChange(e: MouseEvent, value: number): void,
@@ -264,7 +265,7 @@ class AudioControl extends React.Component {
           timeout = this.props.audio.tickDelay;
           break;
         case TF.bpm:
-          const bpmMulti = this.props.audio.tickBPMMulti / 10;
+          const bpmMulti = Math.pow(2, this.props.audio.tickBPMMulti + (this.props.globalBPMMulti || 0));
           timeout = 60000 / (this.props.audio.bpm * bpmMulti);
           // If we cannot parse this, default to 1s
           if (!timeout) {

@@ -26,6 +26,7 @@ class AudioCard extends React.Component {
     sidebar: boolean,
     startPlaying: boolean,
     onUpdateScene(scene: Scene, fn: (scene: Scene) => void): void,
+    globalBPMMulti?: number,
     persist?: boolean,
     shorterSeek?: boolean,
     showMsTimestamp?: boolean,
@@ -90,6 +91,7 @@ class AudioCard extends React.Component {
                   sidebar={this.props.sidebar}
                   startPlaying={this.props.startPlaying}
                   persist={this.props.persist}
+                  globalBPMMulti={this.props.globalBPMMulti}
                   onAddTracks={this.props.onAddTracks}
                   onSourceOptions={this.onSourceOptions.bind(this)}
                   onUpdateScene={this.props.onUpdateScene.bind(this)}

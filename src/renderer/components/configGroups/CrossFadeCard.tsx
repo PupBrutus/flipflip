@@ -24,7 +24,7 @@ import withStyles from '@mui/styles/withStyles';
 
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 
-import {EA, SDT, TF} from "../../data/const";
+import {BPMMultis, bpmMultiLabel, EA, SDT, TF} from "../../data/const";
 import {SceneSettings} from "../../data/Config";
 import en from "../../data/en";
 import Scene from "../../data/Scene";
@@ -170,15 +170,17 @@ class CrossFadeCard extends React.Component {
                 </Collapse>
                 <Collapse in={this.props.scene.fadeTF == TF.bpm} className={classes.fullWidth}>
                   <Typography variant="caption" component="div" color="textSecondary">
-                    BPM Multiplier {this.props.scene.fadeBPMMulti / 10}x
-                  </Typography>
-                  <Slider
-                    min={1}
-                    max={100}
-                    defaultValue={fadeBPMMulti}
-                    onChangeCommitted={this.onSliderChange.bind(this, 'fadeBPMMulti')}
-                    valueLabelDisplay={'auto'}
-                    valueLabelFormat={(v) => (v / 10) + "x"}
+                  BPM Multiplier: {bpmMultiLabel(this.props.scene.fadeBPMMulti)}
+                </Typography>
+                <Slider
+                  min={BPMMultis[0]}
+                  max={BPMMultis[BPMMultis.length - 1]}
+                  step={1}
+                  marks={BPMMultis.map((v) => ({value: v, label: bpmMultiLabel(v)}))}
+                  value={fadeBPMMulti}
+                  onChange={this.onSliderChange.bind(this, 'fadeBPMMulti')}
+                  valueLabelDisplay={'auto'}
+                  valueLabelFormat={bpmMultiLabel}
                     aria-labelledby="fade-bpm-multi-slider"/>
                 </Collapse>
                 <Collapse in={this.props.scene.fadeTF == TF.constant} className={classes.fullWidth}>

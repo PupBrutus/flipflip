@@ -54,6 +54,7 @@ export default class CaptionProgram extends React.Component {
     playNextScene(): void,
     jumpToHack?: ChildCallbackHack,
     advance?(): void,
+    globalBPMMulti?: number,
     getCurrentTimestamp?(): number,
     nextTrack?(): void,
     onError?(e: string): void,
@@ -922,11 +923,11 @@ export default class CaptionProgram extends React.Component {
         }
         let duration = getTimeout(this.state.captionTF, this.state.captionDuration[0], this.state.captionDuration[0],
             this.state.captionDuration[1], this.state.captionWaveRate, this.props.currentAudio,
-            this.state.captionBPMMulti, this.props.timeToNextFrame);
+            this.state.captionBPMMulti, this.props.timeToNextFrame, this.props.globalBPMMulti);
         const showText = this.showText(this.getPhrase(value), duration, this.state.captionOpacity);
         let delay = timestamp ? 0 : getTimeout(this.state.captionDelayTF, this.state.captionDelay[0], this.state.captionDelay[0],
             this.state.captionDelay[1], this.state.captionDelayWaveRate, this.props.currentAudio,
-            this.state.captionDelayBPMMulti, this.props.timeToNextFrame);
+            this.state.captionDelayBPMMulti, this.props.timeToNextFrame, this.props.globalBPMMulti);
         const wait = this.wait(delay);
         this.el.current.style.color = this.props.captionScript.caption.color;
         this.el.current.style.fontSize = (this.props.captionScript.caption.fontSize * this.props.scale) + "vmin";
@@ -983,11 +984,11 @@ export default class CaptionProgram extends React.Component {
         }
         let duration = getTimeout(this.state.captionTF, this.state.captionDuration[0], this.state.captionDuration[0],
             this.state.captionDuration[1], this.state.captionWaveRate, this.props.currentAudio,
-            this.state.captionBPMMulti, this.props.timeToNextFrame);
+            this.state.captionBPMMulti, this.props.timeToNextFrame, this.props.globalBPMMulti);
         const showText = this.showText(this.getPhrase(value), duration, this.state.captionOpacity);
         let delay = timestamp ? 0 : getTimeout(this.state.captionDelayTF, this.state.captionDelay[0], this.state.captionDelay[0],
             this.state.captionDelay[1], this.state.captionDelayWaveRate, this.props.currentAudio,
-            this.state.captionDelayBPMMulti, this.props.timeToNextFrame);
+            this.state.captionDelayBPMMulti, this.props.timeToNextFrame, this.props.globalBPMMulti);
         const wait = this.wait(delay);
         this.el.current.style.color = this.props.captionScript.captionBig.color;
         this.el.current.style.fontSize = (this.props.captionScript.captionBig.fontSize * this.props.scale) + "vmin";
@@ -1053,7 +1054,7 @@ export default class CaptionProgram extends React.Component {
           fns.push(() => {
             let duration = getTimeout(this.state.blinkTF, this.state.blinkDuration[0], this.state.blinkDuration[0],
                 this.state.blinkDuration[1], this.state.blinkWaveRate, this.props.currentAudio,
-                this.state.blinkBPMMulti, this.props.timeToNextFrame);
+                this.state.blinkBPMMulti, this.props.timeToNextFrame, this.props.globalBPMMulti);
             const showText = this.showText(word, duration, this.state.blinkOpacity);
             if (j == length - 1 && (this.state.blinkDelayTF == TF.scene || this.state.blinkGroupDelayTF == TF.scene || timestamp)) {
               showText(() => nextCommand());
@@ -1062,7 +1063,7 @@ export default class CaptionProgram extends React.Component {
             } else {
               let delay = getTimeout(this.state.blinkDelayTF, this.state.blinkDelay[0], this.state.blinkDelay[0],
                   this.state.blinkDelay[1], this.state.blinkDelayWaveRate, this.props.currentAudio,
-                  this.state.blinkDelayBPMMulti, this.props.timeToNextFrame);
+                  this.state.blinkDelayBPMMulti, this.props.timeToNextFrame, this.props.globalBPMMulti);
               const wait = this.wait(delay);
               showText(() => wait(fns[j + 1]));
             }
@@ -1072,7 +1073,7 @@ export default class CaptionProgram extends React.Component {
         if (this.state.blinkGroupDelayTF != TF.scene && this.state.blinkDelayTF != TF.scene && !timestamp) {
           let delay = getTimeout(this.state.blinkGroupDelayTF, this.state.blinkGroupDelay[0], this.state.blinkGroupDelay[0],
               this.state.blinkGroupDelay[1], this.state.blinkGroupDelayWaveRate, this.props.currentAudio,
-              this.state.blinkGroupDelayBPMMulti, this.props.timeToNextFrame);
+              this.state.blinkGroupDelayBPMMulti, this.props.timeToNextFrame, this.props.globalBPMMulti);
           const lastWait = this.wait(delay);
           fns.push(() => lastWait(nextCommand));
         }
@@ -1148,7 +1149,7 @@ export default class CaptionProgram extends React.Component {
           fns.push(() => {
             let duration = getTimeout(this.state.countTF, this.state.countDuration[0], this.state.countDuration[0],
                 this.state.countDuration[1], this.state.countWaveRate, this.props.currentAudio,
-                this.state.countBPMMulti, this.props.timeToNextFrame);
+                this.state.countBPMMulti, this.props.timeToNextFrame, this.props.globalBPMMulti);
             if (this.state.showCountProgress) {
               if (this.state.countColors.has(val)) {
                 this.setState({countCurrent: val - offset, countColor: this.state.countColors.get(val)});
@@ -1171,7 +1172,7 @@ export default class CaptionProgram extends React.Component {
             } else {
               let delay = getTimeout(this.state.countDelayTF, this.state.countDelay[0], this.state.countDelay[0],
                   this.state.countDelay[1], this.state.countDelayWaveRate, this.props.currentAudio,
-                  this.state.countDelayBPMMulti, this.props.timeToNextFrame);
+                  this.state.countDelayBPMMulti, this.props.timeToNextFrame, this.props.globalBPMMulti);
               const wait = this.wait(delay);
               showText(() => wait(fns[j + 1]));
             }
@@ -1181,7 +1182,7 @@ export default class CaptionProgram extends React.Component {
         if (this.state.countGroupDelayTF != TF.scene && this.state.countDelayTF != TF.scene && !timestamp) {
           let delay = getTimeout(this.state.countGroupDelayTF, this.state.countGroupDelay[0], this.state.countGroupDelay[0],
               this.state.countGroupDelay[1], this.state.countGroupDelayWaveRate, this.props.currentAudio,
-              this.state.countGroupDelayBPMMulti, this.props.timeToNextFrame);
+              this.state.countGroupDelayBPMMulti, this.props.timeToNextFrame, this.props.globalBPMMulti);
           const lastWait = this.wait(delay);
           fns.push(() => lastWait(nextCommand));
         }
@@ -1309,9 +1310,17 @@ export default class CaptionProgram extends React.Component {
     }
   }
 
+  // Convert legacy raw BPM multipliers (e.g. 0.5, 1, 2, 10) to power-of-2 exponents
+  _normalizeBPMMulti(v: number): number {
+    if (!Number.isInteger(v) || v < -4 || v > 3) {
+      return Math.max(-4, Math.min(3, Math.round(Math.log2(v > 0 ? v : 1))));
+    }
+    return v;
+  }
+
   setBlinkBPMMulti(bpmMulti: number) {
     return (nextCommand: Function) => {
-      this.setState({blinkBPMMulti: bpmMulti});
+      this.setState({blinkBPMMulti: this._normalizeBPMMulti(bpmMulti)});
       nextCommand();
     }
   }
@@ -1343,7 +1352,7 @@ export default class CaptionProgram extends React.Component {
 
   setBlinkDelayBPMMulti(bpmMulti: number) {
     return (nextCommand: Function) => {
-      this.setState({blinkDelayBPMMulti: bpmMulti});
+      this.setState({blinkDelayBPMMulti: this._normalizeBPMMulti(bpmMulti)});
       nextCommand();
     }
   }
@@ -1375,7 +1384,7 @@ export default class CaptionProgram extends React.Component {
 
   setBlinkGroupDelayBPMMulti(bpmMulti: number) {
     return (nextCommand: Function) => {
-      this.setState({blinkGroupDelayBPMMulti: bpmMulti});
+      this.setState({blinkGroupDelayBPMMulti: this._normalizeBPMMulti(bpmMulti)});
       nextCommand();
     }
   }
@@ -1407,7 +1416,7 @@ export default class CaptionProgram extends React.Component {
 
   setCaptionBPMMulti(bpmMulti: number) {
     return (nextCommand: Function) => {
-      this.setState({captionBPMMulti: bpmMulti});
+      this.setState({captionBPMMulti: this._normalizeBPMMulti(bpmMulti)});
       nextCommand();
     }
   }
@@ -1439,7 +1448,7 @@ export default class CaptionProgram extends React.Component {
 
   setCaptionDelayBPMMulti(bpmMulti: number) {
     return (nextCommand: Function) => {
-      this.setState({captionDelayBPMMulti: bpmMulti});
+      this.setState({captionDelayBPMMulti: this._normalizeBPMMulti(bpmMulti)});
       nextCommand();
     }
   }
@@ -1471,7 +1480,7 @@ export default class CaptionProgram extends React.Component {
 
   setCountBPMMulti(bpmMulti: number) {
     return (nextCommand: Function) => {
-      this.setState({countBPMMulti: bpmMulti});
+      this.setState({countBPMMulti: this._normalizeBPMMulti(bpmMulti)});
       nextCommand();
     }
   }
@@ -1503,7 +1512,7 @@ export default class CaptionProgram extends React.Component {
 
   setCountDelayBPMMulti(bpmMulti: number) {
     return (nextCommand: Function) => {
-      this.setState({countDelayBPMMulti: bpmMulti});
+      this.setState({countDelayBPMMulti: this._normalizeBPMMulti(bpmMulti)});
       nextCommand();
     }
   }
@@ -1535,7 +1544,7 @@ export default class CaptionProgram extends React.Component {
 
   setCountGroupDelayBPMMulti(bpmMulti: number) {
     return (nextCommand: Function) => {
-      this.setState({countGroupDelayBPMMulti: bpmMulti});
+      this.setState({countGroupDelayBPMMulti: this._normalizeBPMMulti(bpmMulti)});
       nextCommand();
     }
   }

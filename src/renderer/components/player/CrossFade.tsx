@@ -12,6 +12,7 @@ export default class CrossFade extends React.Component {
     scene: Scene,
     timeToNextFrame: number,
     currentAudio: Audio,
+    globalBPMMulti?: number,
     children?: React.ReactNode,
   };
 
@@ -44,7 +45,7 @@ export default class CrossFade extends React.Component {
         fadeDuration = Math.floor(Math.abs(Math.sin(Date.now() / sinRate)) * (this.props.scene.fadeDurationMax - this.props.scene.fadeDurationMin + 1)) + this.props.scene.fadeDurationMin;
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.fadeBPMMulti / 10;
+        const bpmMulti = Math.pow(2, this.props.scene.fadeBPMMulti + (this.props.globalBPMMulti || 0));
         const bpm = this.props.currentAudio ? this.props.currentAudio.bpm : 60;
         fadeDuration = 60000 / (bpm * bpmMulti);
         // If we cannot parse this, default to 1s

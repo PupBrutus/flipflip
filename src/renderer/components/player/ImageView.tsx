@@ -687,7 +687,8 @@ export default class ImageView extends React.Component {
           <StrobeImage
             scene={this.props.scene}
             timeToNextFrame={this.props.timeToNextFrame}
-            currentAudio={this.props.currentAudio}>
+            currentAudio={this.props.currentAudio}
+            globalBPMMulti={this.props.config?.displaySettings?.globalBPMMulti}>
             {imageDiv}
           </StrobeImage>
       } else {
@@ -698,6 +699,7 @@ export default class ImageView extends React.Component {
             toggleStrobe={this.props.toggleStrobe}
             timeToNextFrame={this.props.timeToNextFrame}
             scene={this.props.scene}
+            globalBPMMulti={this.props.config?.displaySettings?.globalBPMMulti}
             strobeFunction={this.strobeImage.bind(this)}>
             {imageDiv}
           </Strobe>
@@ -709,7 +711,8 @@ export default class ImageView extends React.Component {
           scene={this.props.scene}
           reset={!this.props.scene.panning && !this.props.scene.fadeInOut && !this.props.scene.slide && !this.props.scene.crossFade}
           timeToNextFrame={this.props.timeToNextFrame}
-          currentAudio={this.props.currentAudio}>
+          currentAudio={this.props.currentAudio}
+          globalBPMMulti={this.props.config?.displaySettings?.globalBPMMulti}>
           {imageDiv}
         </ZoomMove>
     }
@@ -720,6 +723,7 @@ export default class ImageView extends React.Component {
           currentAudio={this.props.currentAudio}
           timeToNextFrame={this.props.timeToNextFrame}
           scene={this.props.scene}
+          globalBPMMulti={this.props.config?.displaySettings?.globalBPMMulti}
           fadeFunction={this.strobeImage.bind(this)}>
           {imageDiv}
         </FadeInOut>
@@ -734,6 +738,7 @@ export default class ImageView extends React.Component {
           currentAudio={this.props.currentAudio}
           timeToNextFrame={this.props.timeToNextFrame}
           scene={this.props.scene}
+          globalBPMMulti={this.props.config?.displaySettings?.globalBPMMulti}
           panFunction={this.strobeImage.bind(this)}>
           {imageDiv}
         </Panning>
@@ -747,7 +752,8 @@ export default class ImageView extends React.Component {
             zIndex={1}
             toggleStrobe={this.props.toggleStrobe}
             timeToNextFrame={this.props.timeToNextFrame}
-            scene={this.props.scene}/>
+            scene={this.props.scene}
+            globalBPMMulti={this.props.config?.displaySettings?.globalBPMMulti}/>
         )}
         {backgroundDiv}
       </React.Fragment>
@@ -757,7 +763,8 @@ export default class ImageView extends React.Component {
           image={this.props.image}
           scene={this.props.scene}
           timeToNextFrame={this.props.timeToNextFrame}
-          currentAudio={this.props.currentAudio}>
+          currentAudio={this.props.currentAudio}
+          globalBPMMulti={this.props.config?.displaySettings?.globalBPMMulti}>
           {viewDiv}
         </CrossFade>
     }
@@ -767,7 +774,8 @@ export default class ImageView extends React.Component {
           image={this.props.image}
           scene={this.props.scene}
           timeToNextFrame={this.props.timeToNextFrame}
-          currentAudio={this.props.currentAudio}>
+          currentAudio={this.props.currentAudio}
+          globalBPMMulti={this.props.config?.displaySettings?.globalBPMMulti}>
           {viewDiv}
         </Slide>
     }

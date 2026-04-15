@@ -260,6 +260,7 @@ interface DisplaySettingsI {
   maxInMemory: number;
   maxInHistory: number;
   maxLoadingAtOnce: number;
+  globalBPMMulti: number;
 
   ignoredTags: Array<string>;
 }
@@ -313,14 +314,14 @@ export class SceneSettings implements SceneSettingsI {
   timingMin = 200;
   timingMax = 1200;
   timingSinRate = 100;
-  timingBPMMulti = 10;
+  timingBPMMulti = 0;
   backForth = false;
   backForthTF = TF.constant;
   backForthConstant = 1000;
   backForthMin = 200;
   backForthMax = 1200;
   backForthSinRate = 100;
-  backForthBPMMulti = 10;
+  backForthBPMMulti = 0;
   imageTypeFilter = IF.any;
   imageOrientation = OT.original;
   videoOrientation = OT.original;
@@ -355,7 +356,7 @@ export class SceneSettings implements SceneSettingsI {
   transDurationMin = 1000;
   transDurationMax = 7000;
   transSinRate = 100;
-  transBPMMulti = 10;
+  transBPMMulti = 0;
   transEase = EA.linear;
   transExp = 6;
   transAmp = 20;
@@ -368,7 +369,7 @@ export class SceneSettings implements SceneSettingsI {
   fadeDurationMin = 100;
   fadeDurationMax = 700;
   fadeSinRate = 100;
-  fadeBPMMulti = 10;
+  fadeBPMMulti = 0;
   fadeEase = EA.linear;
   fadeExp = 6;
   fadeAmp = 20;
@@ -382,7 +383,7 @@ export class SceneSettings implements SceneSettingsI {
   slideDurationMin = 100;
   slideDurationMax = 700;
   slideSinRate = 100;
-  slideBPMMulti = 10;
+  slideBPMMulti = 0;
   slideEase = EA.linear;
   slideExp = 6;
   slideAmp = 20;
@@ -395,13 +396,13 @@ export class SceneSettings implements SceneSettingsI {
   fadeIODurationMin = 2000;
   fadeIODurationMax = 5000;
   fadeIOSinRate = 100;
-  fadeIOBPMMulti = 10;
+  fadeIOBPMMulti = 0;
   fadeIODelayTF = TF.constant;
   fadeIODelay = 2000;
   fadeIODelayMin = 2000;
   fadeIODelayMax = 5000;
   fadeIODelaySinRate = 100;
-  fadeIODelayBPMMulti = 10;
+  fadeIODelayBPMMulti = 0;
   fadeIOStartEase = EA.linear;
   fadeIOStartExp = 6;
   fadeIOStartAmp = 20;
@@ -418,7 +419,7 @@ export class SceneSettings implements SceneSettingsI {
   panDurationMin = 2000;
   panDurationMax = 5000;
   panSinRate = 100;
-  panBPMMulti = 10;
+  panBPMMulti = 0;
   panHorizTransType = HTF.none;
   panHorizTransImg = false;
   panHorizTransLevel = 10;
@@ -485,13 +486,13 @@ export class SceneSettings implements SceneSettingsI {
   strobeTimeMin = 100;
   strobeTimeMax = 300;
   strobeSinRate = 100;
-  strobeBPMMulti = 10;
+  strobeBPMMulti = 0;
   strobeDelayTF = TF.constant;
   strobeDelay = 200;
   strobeDelayMin = 100;
   strobeDelayMax = 300;
   strobeDelaySinRate = 100;
-  strobeDelayBPMMulti = 10;
+  strobeDelayBPMMulti = 0;
   strobeColorType = SC.color;
   strobeColor = "#FFFFFF";
   strobeColorSet: Array<string> = [];
@@ -580,6 +581,7 @@ export class DisplaySettings  implements DisplaySettingsI {
   maxInMemory = 40;
   maxInHistory = 120;
   maxLoadingAtOnce = 5;
+  globalBPMMulti = 0; // Power-of-2 exponent: 2^0 = 1x (no change)
 
   ignoredTags = Array<string>();
 }
@@ -677,6 +679,21 @@ export default class Config {
     if (this.displaySettings && (this.displaySettings as any).portableMode == true) {
       (this.displaySettings as any).portableMode = undefined;
       this.generalSettings.portableMode = true;
+    }
+
+    // Migrate old BPM multiplier format (integer/10) to new power-of-2 exponent format
+    // Old values: 1-100 (divided by 10 at runtime for 0.1x-10.0x). New values: -4 to 3 (2^v)
+    const bpmKeys = ['timingBPMMulti', 'backForthBPMMulti', 'transBPMMulti', 'fadeBPMMulti',
+      'slideBPMMulti', 'fadeIOBPMMulti', 'fadeIODelayBPMMulti', 'panBPMMulti',
+      'strobeBPMMulti', 'strobeDelayBPMMulti'];
+    if (this.defaultScene) {
+      for (let key of bpmKeys) {
+        const val = (this.defaultScene as any)[key] as number;
+        if (val > 3 || val < -4) {
+          const oldMulti = val / 10;
+          (this.defaultScene as any)[key] = Math.max(-4, Math.min(3, Math.round(Math.log2(oldMulti))));
+        }
+      }
     }
   }
 }

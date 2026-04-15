@@ -24,7 +24,7 @@ import withStyles from '@mui/styles/withStyles';
 
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 
-import {EA, SC, SL, TF} from "../../data/const";
+import {BPMMultis, bpmMultiLabel, EA, SC, SL, TF} from "../../data/const";
 import {SceneSettings} from "../../data/Config";
 import en from "../../data/en";
 import Scene from "../../data/Scene";
@@ -257,15 +257,17 @@ class StrobeCard extends React.Component {
                 </Collapse>
                 <Collapse in={this.props.scene.strobeTF == TF.bpm} className={classes.fullWidth}>
                   <Typography variant="caption" component="div" color="textSecondary">
-                    BPM Multiplier {this.props.scene.strobeBPMMulti / 10}x
+                    BPM Multiplier: {bpmMultiLabel(this.props.scene.strobeBPMMulti)}
                   </Typography>
                   <Slider
-                    min={1}
-                    max={100}
-                    defaultValue={strobeBPMMulti}
-                    onChangeCommitted={this.onSliderChange.bind(this, 'strobeBPMMulti')}
+                    min={BPMMultis[0]}
+                    max={BPMMultis[BPMMultis.length - 1]}
+                    step={1}
+                    marks={BPMMultis.map((v) => ({value: v, label: bpmMultiLabel(v)}))}
+                    value={strobeBPMMulti}
+                    onChange={this.onSliderChange.bind(this, 'strobeBPMMulti')}
                     valueLabelDisplay={'auto'}
-                    valueLabelFormat={(v) => (v / 10) + "x"}
+                    valueLabelFormat={bpmMultiLabel}
                     aria-labelledby="strobe-bpm-multi-slider"/>
                 </Collapse>
                 <Collapse in={this.props.scene.strobeTF == TF.constant} className={classes.fullWidth}>
@@ -384,15 +386,17 @@ class StrobeCard extends React.Component {
                 </Collapse>
                 <Collapse in={this.props.scene.strobeDelayTF == TF.bpm} className={classes.fullWidth}>
                   <Typography variant="caption" component="div" color="textSecondary">
-                    BPM Multiplier {this.props.scene.strobeDelayBPMMulti / 10}x
+                    BPM Multiplier: {bpmMultiLabel(this.props.scene.strobeDelayBPMMulti)}
                   </Typography>
                   <Slider
-                    min={1}
-                    max={100}
-                    defaultValue={strobeDelayBPMMulti}
-                    onChangeCommitted={this.onSliderChange.bind(this, 'strobeDelayBPMMulti')}
+                    min={BPMMultis[0]}
+                    max={BPMMultis[BPMMultis.length - 1]}
+                    step={1}
+                    marks={BPMMultis.map((v) => ({value: v, label: bpmMultiLabel(v)}))}
+                    value={strobeDelayBPMMulti}
+                    onChange={this.onSliderChange.bind(this, 'strobeDelayBPMMulti')}
                     valueLabelDisplay={'auto'}
-                    valueLabelFormat={(v) => (v / 10) + "x"}
+                    valueLabelFormat={bpmMultiLabel}
                     aria-labelledby="strobe-delay-bpm-multi-slider"/>
                 </Collapse>
                 <Collapse in={this.props.scene.strobeDelayTF == TF.constant} className={classes.fullWidth}>

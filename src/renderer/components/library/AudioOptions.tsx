@@ -41,7 +41,7 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import {green, red} from "@mui/material/colors";
 
 import {toArrayBuffer} from "../../data/utils";
-import {RP, TF} from "../../data/const";
+import {BPMMultis, bpmMultiLabel, RP, TF} from "../../data/const";
 import en from "../../data/en";
 import Audio from "../../data/Audio";
 import AudioControl from "../player/AudioControl";
@@ -288,15 +288,17 @@ class AudioOptions extends React.Component {
                       <Typography variant="caption" component="div"
                                   color="textSecondary">
                         BPM
-                        Multiplier {this.state.audio.tickBPMMulti > 0 ? this.state.audio.tickBPMMulti : "1 / " + (-1 * (this.state.audio.tickBPMMulti - 2))}x
+                        Multiplier: {bpmMultiLabel(this.state.audio.tickBPMMulti)}
                       </Typography>
                       <Slider
-                        min={-8}
-                        max={10}
-                        defaultValue={this.state.audio.tickBPMMulti}
-                        onChangeCommitted={this.onSourceSliderChange.bind(this, 'tickBPMMulti')}
+                        min={BPMMultis[0]}
+                        max={BPMMultis[BPMMultis.length - 1]}
+                        step={1}
+                        marks={BPMMultis.map((v) => ({value: v, label: bpmMultiLabel(v)}))}
+                        value={this.state.audio.tickBPMMulti}
+                        onChange={this.onSourceSliderChange.bind(this, 'tickBPMMulti')}
                         valueLabelDisplay={'auto'}
-                        valueLabelFormat={(v) => v > 0 ? v + "x" : "1/" + (-1 * (v - 2)) + "x"}
+                        valueLabelFormat={bpmMultiLabel}
                         aria-labelledby="tick-bpm-multi-slider"/>
                     </Collapse>
                     <Collapse in={this.state.audio.tickMode == TF.constant} className={classes.fullWidth}>

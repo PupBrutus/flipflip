@@ -462,6 +462,16 @@ const SS = { // MUI Snack Severity
   success: 'success',
 }
 
+// Musical BPM multiplier steps (power-of-2 exponents for 4/4 time)
+// Stored value is the exponent: actual multiplier = 2^value
+// -4 → 1/16x, -3 → 1/8x, -2 → 1/4x, -1 → 1/2x, 0 → 1x, 1 → 2x, 2 → 4x, 3 → 8x
+const BPMMultis = [-4, -3, -2, -1, 0, 1, 2, 3];
+
+function bpmMultiLabel(v: number): string {
+  if (v >= 0) return Math.pow(2, v) + "x";
+  return "1/" + Math.pow(2, -v) + "x";
+}
+
 export {
-  AF, ALT, ASF, BT, CST, DONE, EA, GO, GT, HTF, IF, IG, IPC, IT, LT, MO, OF, OT, PR, PT, PW, PWS, RF, RP, RT, SC, SDGT, SDT, SF, SG, SGT, SL, SLT, STF, SOF, SP, SPT, SS, ST, TF, TT, VCT, VO, VTF, WC, WF
+  AF, ALT, ASF, BPMMultis, bpmMultiLabel, BT, CST, DONE, EA, GO, GT, HTF, IF, IG, IPC, IT, LT, MO, OF, OT, PR, PT, PW, PWS, RF, RP, RT, SC, SDGT, SDT, SF, SG, SGT, SL, SLT, STF, SOF, SP, SPT, SS, ST, TF, TT, VCT, VO, VTF, WC, WF
 };

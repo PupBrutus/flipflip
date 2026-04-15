@@ -101,7 +101,8 @@ export default class ImagePlayer extends React.Component {
             zIndex={3}
             toggleStrobe={this._toggleStrobe}
             timeToNextFrame={this.state.timeToNextFrame}
-            scene={this.props.scene}/>
+            scene={this.props.scene}
+            globalBPMMulti={this.props.config.displaySettings.globalBPMMulti}/>
         )}
         {this.props.scene.downloadScene && (
           <Container
@@ -278,7 +279,7 @@ export default class ImagePlayer extends React.Component {
         delay = Math.floor(Math.abs(Math.sin(Date.now() / sinRate)) * (this.props.scene.backForthMax - this.props.scene.backForthMin + 1)) + this.props.scene.backForthMin;
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.strobeDelayBPMMulti / 10;
+        const bpmMulti = Math.pow(2, this.props.scene.strobeDelayBPMMulti + (this.props.config.displaySettings.globalBPMMulti || 0));
         const bpm = this.props.currentAudio ? this.props.currentAudio.bpm : 60;
         delay = 60000 / (bpm * bpmMulti);
         // If we cannot parse this, default to 1s
@@ -1080,7 +1081,7 @@ export default class ImagePlayer extends React.Component {
           }
           break;
         case TF.bpm:
-          const bpmMulti = this.props.scene.timingBPMMulti / 10;
+          const bpmMulti = Math.pow(2, this.props.scene.timingBPMMulti + (this.props.config.displaySettings.globalBPMMulti || 0));
           const bpm = this.props.currentAudio ? this.props.currentAudio.bpm : 60;
           timeToNextFrame = 60000 / (bpm * bpmMulti);
           // If we cannot parse this, default to 1s
