@@ -427,6 +427,38 @@ export function cleanBackups(config: Config) {
   }
 }
 
+export function cacheImageBlob(path: string, blob: Blob, source: LibrarySource, config: Config): string {
+  const cachePath = getCachePath(null, config);
+  if (!fs.existsSync(cachePath)) {
+    fs.mkdirSync(cachePath)
+  }
+  const sourceCachePath = getCachePath(source.url, config);
+  const filePath = sourceCachePath + getFileName(path);
+  const downloadImage = () => {
+    if (!fs.existsSync(filePath)) {
+      wretch(path)
+        .get()
+        .blob(blob => {
+          const reader = new FileReader();
+          reader.onload = function () {
+            if (reader.readyState == 2) {
+              const arrayBuffer = reader.result as ArrayBuffer;
+              const buffer = Buffer.alloc(arrayBuffer.byteLength);
+              const view = new Uint8Array(arrayBuffer);
+              for (let i = 0; i < arrayBuffer.byteLength; ++i) {
+                buffer[i] = view[i];
+              }
+              outputFile(filePath, buffer);
+            }
+          };
+          reader.readAsArrayBuffer(blob);
+        });
+    }
+  };
+  downloadImage();
+  return filePath;
+}
+
 export function cacheImage(state: State, i: HTMLImageElement | HTMLVideoElement) {
   if (state.config.caching.enabled) {
     const fileType = getSourceType(i.getAttribute("source"));
@@ -978,7 +1010,8 @@ export function playSceneFromLibrary(state: State, source: LibrarySource, displa
       playVideoClips: state.config.defaultScene.playVideoClips,
       videoVolume: state.config.defaultScene.videoVolume,
       videoSkip: state.config.defaultScene.videoSkip,
-      orderFunction: state.config.defaultScene.orderFunction,
+      orderFunction: OF.strict,
+      sourceOrderFunction: SOF.ordered,
     });
     if (getLibrarySource(state) != null) {
       const activeScene = getActiveScene(state);
@@ -3181,7 +3214,9 @@ export function markOffline(getState: () => State, setState: Function) {
   const state = getState();
   const actionableLibrary = state.library.filter((ls) => {
     // If this link was checked within the last week, skip
-    return new Date().getTime() - new Date(ls.lastCheck).getTime() >= 604800000;
+    const timeCheck = new Date().getTime() - new Date(ls.lastCheck).getTime() >= 604800000
+    const offlineLocal = ls.offline && (getSourceType(ls.url) == ST.video || getSourceType(ls.url) == ST.local);
+    return timeCheck || offlineLocal;
   });
 
   const offlineLoop = () => {
@@ -3249,9 +3284,7 @@ export function markOffline(getState: () => State, setState: Function) {
 
       actionSource.lastCheck = new Date();
       const exists = existsSync(actionSource.url);
-      if (!exists) {
-        actionSource.offline = true;
-      }
+      actionSource.offline = !exists;
       setTimeout(offlineLoop, 10);
     }
   };
