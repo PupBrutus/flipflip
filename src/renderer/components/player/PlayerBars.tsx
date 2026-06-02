@@ -41,6 +41,9 @@ import ForwardIcon from '@mui/icons-material/Forward';
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import PauseIcon from '@mui/icons-material/Pause';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import CellTowerIcon from '@mui/icons-material/CellTower';
+import SettingsInputAntennaIcon from '@mui/icons-material/SettingsInputAntenna';
+
 import SystemUpdateAltIcon from "@mui/icons-material/SystemUpdateAlt";
 
 import {createMainMenu, createMenuTemplate} from "../../../main/MainMenu";
@@ -289,6 +292,10 @@ class PlayerBars extends React.Component {
     onPlaying?(position: number, duration: number): void,
     toggleTag?(sourceID: number, tag: Tag): void,
     inheritTags?(sourceID: number): void,
+    bpmSyncMaster?: boolean,
+    bpmSyncSlave?: boolean,
+    onToggleBpmSyncMaster?(): void,
+    onToggleBpmSyncSlave?(): void,
   };
 
   readonly state = {
@@ -361,6 +368,30 @@ class PlayerBars extends React.Component {
             </Tooltip>
 
             <div className={classes.headerRight}>
+              {this.props.onToggleBpmSyncMaster && (
+                <Tooltip disableInteractive title={this.props.bpmSyncMaster ? "BPM Sync: Transmitting (click to stop)" : "BPM Sync: Transmit (click to start)"}>
+                  <IconButton
+                    edge="start"
+                    color="inherit"
+                    aria-label="BPM Sync Transmit"
+                    onClick={this.props.onToggleBpmSyncMaster}
+                    size="large">
+                    <CellTowerIcon fontSize="large" style={this.props.bpmSyncMaster ? {color: '#4caf50'} : {opacity: 0.3}}/>
+                  </IconButton>
+                </Tooltip>
+              )}
+              {this.props.onToggleBpmSyncSlave && (
+                <Tooltip disableInteractive title={this.props.bpmSyncSlave ? "BPM Sync: Receiving (click to stop)" : "BPM Sync: Receive (click to start)"}>
+                  <IconButton
+                    edge="start"
+                    color="inherit"
+                    aria-label="BPM Sync Receive"
+                    onClick={this.props.onToggleBpmSyncSlave}
+                    size="large">
+                    <SettingsInputAntennaIcon fontSize="large" style={this.props.bpmSyncSlave ? {color: '#2196f3'} : {opacity: 0.3}}/>
+                  </IconButton>
+                </Tooltip>
+              )}
               <Tooltip disableInteractive title="Toggle Fullscreen">
                 <IconButton
                   edge="start"

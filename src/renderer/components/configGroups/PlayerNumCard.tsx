@@ -130,6 +130,22 @@ class PlayerNumCard extends React.Component {
           </Tooltip>
         </Grid>
         <Grid item xs={12}>
+          <Tooltip disableInteractive title="UDP port for cross-process BPM synchronization. Both transmitter and receiver must use the same port.">
+            <TextField
+              variant="standard"
+              label="BPM Sync Port"
+              margin="dense"
+              value={this.props.settings.bpmSyncPort}
+              onChange={this.onIntInput.bind(this, 'bpmSyncPort')}
+              onBlur={this.blurIntKey.bind(this, 'bpmSyncPort')}
+              inputProps={{
+                min: 1024,
+                max: 65535,
+                type: 'number',
+              }} />
+          </Tooltip>
+        </Grid>
+        <Grid item xs={12}>
           <Tooltip disableInteractive placement={"top"} title="The following tags/types will be ignored when using a Scene Generator. This setting overrides any generator rules.">
             <div>
               <Typography variant="caption" className={classes.grey}>Ignored Tags/Types</Typography>

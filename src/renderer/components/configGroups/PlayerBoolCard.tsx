@@ -106,6 +106,7 @@ export default class PlayerBoolCard extends React.Component {
               label="Clone Grid Videos Directly"/>
           </Tooltip>
         </Grid>
+
       </Grid>
     );
   }

@@ -206,6 +206,7 @@ const MO = { // Menu/Modal Constants
   playlistDuplicates: 'mo.playlistduplicates',
   gooninatorImport: 'mo.gooninatorimport',
   urlImport: 'mo.urlimport',
+  rekordboxImport: 'mo.rekordboximport',
   libraryImport: 'mo.libraryImport',
   newWindowAlert: 'mo.nwalert',
   removeAllAlert: 'mo.raalert',

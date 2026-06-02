@@ -261,6 +261,7 @@ interface DisplaySettingsI {
   maxInHistory: number;
   maxLoadingAtOnce: number;
   globalBPMMulti: number;
+  bpmSyncPort: number;
 
   ignoredTags: Array<string>;
 }
@@ -582,6 +583,7 @@ export class DisplaySettings  implements DisplaySettingsI {
   maxInHistory = 120;
   maxLoadingAtOnce = 5;
   globalBPMMulti = 0; // Power-of-2 exponent: 2^0 = 1x (no change)
+  bpmSyncPort = 42069;
 
   ignoredTags = Array<string>();
 }

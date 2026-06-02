@@ -26,6 +26,7 @@ import PictureGrid from "./PictureGrid";
 import PlayerBars from "./PlayerBars";
 import SourceScraper from './SourceScraper';
 import Strobe from "./Strobe";
+import {BpmSyncManager} from "../../data/BpmSync";
 
 export default class Player extends React.Component {
   readonly props: {
@@ -94,6 +95,8 @@ export default class Player extends React.Component {
     persistText: false,
     scriptPlaylists: null as {scripts: CaptionScript[], shuffle: boolean, repeat: string}[],
     hideCursor: false,
+    bpmSyncMaster: false,
+    bpmSyncSlave: true,
   };
 
   readonly idleTimerRef: React.RefObject<HTMLDivElement> = React.createRef();
@@ -389,7 +392,7 @@ export default class Player extends React.Component {
             pause={this.pause.bind(this)}
             playTrack={this.props.playTrack}
             onGenerate={this.props.onGenerate}
-            onPlaying={!this.props.scene.textEnabled || !this.state.currentAudio || this.props.getCurrentTimestamp ? undefined : this.onPlaying.bind(this)}
+            onPlaying={this._needsOnPlaying() ? this.onPlaying.bind(this) : undefined}
             setCurrentAudio={this.setCurrentAudio.bind(this)}
             allTags={this.props.allTags}
             tags={this.props.tags}
@@ -398,6 +401,10 @@ export default class Player extends React.Component {
             goToClipSource={this.props.goToClipSource}
             toggleTag={this.props.toggleTag}
             inheritTags={this.props.inheritTags}
+            bpmSyncMaster={this.state.bpmSyncMaster}
+            bpmSyncSlave={this.state.bpmSyncSlave}
+            onToggleBpmSyncMaster={this.toggleBpmSyncMaster.bind(this)}
+            onToggleBpmSyncSlave={this.toggleBpmSyncSlave.bind(this)}
           />
         )}
 
@@ -699,9 +706,16 @@ export default class Player extends React.Component {
     if (this.props.scene.persistText && this.props.scene.textEnabled) {
       this.setState({persistText: true, scriptPlaylists: this.props.scene.scriptPlaylists});
     }
+    // Always start BPM sync receiver; transmit is opt-in via player toolbar
+    const ds = this.props.config.displaySettings;
+    this._bpmSync.startSlave(ds.bpmSyncPort as number, (bpm) => {
+      this._remoteBpm = bpm;
+    });
   }
 
   componentWillUnmount() {
+    this._bpmSync.stopMaster();
+    this._bpmSync.stopSlave();
     clearInterval(this._interval);
     this._interval = null;
     getCurrentWindow().setAlwaysOnTop(false);
@@ -738,14 +752,84 @@ export default class Player extends React.Component {
       this.state.overlayVideos !== state.overlayVideos ||
       this.state.recentPictureGrid !== state.recentPictureGrid ||
       this.state.thumbImage !== state.thumbImage ||
-      this.state.currentAudio !== state.currentAudio;
+      this.state.currentAudio !== state.currentAudio ||
+      this.state.bpmSyncMaster !== state.bpmSyncMaster ||
+      this.state.bpmSyncSlave !== state.bpmSyncSlave;
   }
 
   nop() {}
 
+  _needsOnPlaying(): boolean {
+    if (!this.state.currentAudio || this.props.getCurrentTimestamp) return false;
+    // Only hook onPlaying when we have a reason: text captions, beat grid, or BPM sync
+    return this.props.scene.textEnabled ||
+      (this.state.currentAudio.beatGrid && this.state.currentAudio.beatGrid.length > 0) ||
+      this.state.bpmSyncMaster || this.state.bpmSyncSlave;
+  }
+
+  _bpmSync: BpmSyncManager = BpmSyncManager.getInstance();
+  _remoteBpm: number = null;
+
+  toggleBpmSyncMaster() {
+    const ds = this.props.config.displaySettings;
+    if (this.state.bpmSyncMaster) {
+      this._bpmSync.stopMaster();
+      // Restart slave after stopping master
+      this._bpmSync.startSlave(ds.bpmSyncPort as number, (bpm) => {
+        this._remoteBpm = bpm;
+      });
+      this.setState({bpmSyncMaster: false, bpmSyncSlave: true});
+    } else {
+      // Stop slave first so the probe doesn't detect our own listener
+      this._bpmSync.stopSlave();
+      this._bpmSync.startMaster(ds.bpmSyncPort as number).then((result) => {
+        if (!result.ok && this.props.systemMessage) {
+          this.props.systemMessage("BPM Sync: " + result.error);
+          // Re-start slave since master failed
+          this._bpmSync.startSlave(ds.bpmSyncPort as number, (bpm) => {
+            this._remoteBpm = bpm;
+          });
+          this.setState({bpmSyncSlave: true});
+        } else {
+          this.setState({bpmSyncMaster: true, bpmSyncSlave: false});
+        }
+      });
+    }
+  }
+
+  toggleBpmSyncSlave() {
+    const ds = this.props.config.displaySettings;
+    if (this.state.bpmSyncSlave) {
+      this._bpmSync.stopSlave();
+      this.setState({bpmSyncSlave: false});
+    } else {
+      this._bpmSync.startSlave(ds.bpmSyncPort as number, (bpm) => {
+        this._remoteBpm = bpm;
+      });
+      this.setState({bpmSyncSlave: true});
+    }
+  }
   _currentTimestamp: number = null;
   onPlaying(position: number, duration: number) {
     this._currentTimestamp = position;
+    // Sync BPM from beat grid based on current playback position
+    const audio = this.state.currentAudio;
+    if (audio && audio.beatGrid && audio.beatGrid.length > 0) {
+      const posSec = position / 1000;
+      for (let i = audio.beatGrid.length - 1; i >= 0; i--) {
+        if (audio.beatGrid[i].time <= posSec) {
+          audio.bpm = audio.beatGrid[i].bpm;
+          break;
+        }
+      }
+    }
+    // BPM Sync: broadcast if master, apply remote if slave
+    if (this.state.bpmSyncMaster && this._bpmSync.isMasterRunning && audio) {
+      this._bpmSync.broadcastBpm(audio.bpm);
+    }
+    if (this.state.bpmSyncSlave && this._remoteBpm != null && audio) {
+      audio.bpm = this._remoteBpm;
+    }
   }
   getTimestamp() {
     return this._currentTimestamp;

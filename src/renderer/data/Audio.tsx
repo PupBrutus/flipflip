@@ -1,6 +1,13 @@
 import {TF} from "./const";
 import Tag from "./Tag";
 
+export interface BeatGridEntry {
+  time: number;   // Seconds (from rekordbox TEMPO Inizio)
+  bpm: number;    // BPM at this point
+  meter: string;  // Time signature e.g. "4/4"
+  beat: number;   // Beat number within bar (1-4 for 4/4)
+}
+
 export default class Audio {
   id: number = 0;
   url: string;
@@ -28,6 +35,7 @@ export default class Audio {
   duration: number;
   comment: string;
   playedCount: number = 0;
+  beatGrid: BeatGridEntry[] = [];
 
   constructor(init?: Partial<Audio>) {
     Object.assign(this, init);

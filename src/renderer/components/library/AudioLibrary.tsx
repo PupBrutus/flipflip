@@ -75,6 +75,8 @@ import {AF, ASF, ALT, MO, SP, PR} from "../../data/const";
 import en from "../../data/en";
 import Audio from "../../data/Audio";
 import Playlist from "../../data/Playlist";
+import RekordboxDialog from "./RekordboxDialog";
+import {RekordboxImportData} from "../../data/RekordboxParser";
 import Tag from "../../data/Tag";
 import LibrarySearch from "./LibrarySearch";
 import AudioSourceList from "./AudioSourceList";
@@ -283,6 +285,9 @@ const styles = (theme: Theme) => createStyles({
   },
   addLocalButton: {
     marginBottom: 115
+  },
+  addRekordboxButton: {
+    marginBottom: 170
   },
   removeAllButton: {
     backgroundColor: theme.palette.error.main,
@@ -906,6 +911,15 @@ class AudioLibrary extends React.Component {
                 </React.Fragment>
               )}
             </Dialog>
+            <Tooltip disableInteractive title={this.state.filters.length > 0 ? "" : "Import from Rekordbox"}  placement="left">
+              <Fab
+                className={clsx(classes.addButton, classes.addRekordboxButton, this.state.openMenu != MO.new && classes.addButtonClose, this.state.openMenu == MO.new && classes.backdropTop, this.state.filters.length > 0 && classes.hidden)}
+                disabled={this.state.filters.length > 0}
+                onClick={this.onOpenRekordboxImport.bind(this)}
+                size="small">
+                <QueueMusicIcon className={classes.icon} />
+              </Fab>
+            </Tooltip>
             <Tooltip disableInteractive title={this.state.filters.length > 0 ? "" : "Local Audio"}  placement="left">
               <Fab
                 className={clsx(classes.addButton, classes.addLocalButton, this.state.openMenu != MO.new && classes.addButtonClose, this.state.openMenu == MO.new && classes.backdropTop, this.state.filters.length > 0 && classes.hidden)}
@@ -1026,6 +1040,14 @@ class AudioLibrary extends React.Component {
               </Button>
             </DialogActions>
           </Dialog>
+        )}
+
+        {this.state.openMenu == MO.rekordboxImport && (
+          <RekordboxDialog
+            open={this.state.openMenu == MO.rekordboxImport}
+            onClose={this.onCloseDialog.bind(this)}
+            onImport={this.onRekordboxImport.bind(this)}
+          />
         )}
 
         {this.state.openMenu == MO.playlist && (
@@ -1508,6 +1530,151 @@ class AudioLibrary extends React.Component {
 
   onToggleNewMenu() {
     this.setState({openMenu: this.state.openMenu == MO.new ? null : MO.new});
+  }
+
+  onOpenRekordboxImport() {
+    this.onCloseDialog();
+    this.setState({openMenu: MO.rekordboxImport});
+  }
+
+  onRekordboxImport(data: RekordboxImportData) {
+    const originalSources = Array.from(this.props.library);
+    const sourceURLs = originalSources.map((s) => s.url);
+
+    // Generate next available audio ID
+    let nextId = originalSources.length + 1;
+    originalSources.forEach((s) => {
+      nextId = Math.max(s.id + 1, nextId);
+    });
+
+    // Map rekordbox TrackID -> FlipFlip Audio ID (for playlist resolution)
+    const trackIdToAudioId: { [key: string]: number } = {};
+
+    // Process tracks
+    for (const track of data.tracks) {
+      const localPath = track.location;
+
+      // Check if already in library
+      const existingIdx = sourceURLs.indexOf(localPath);
+      if (existingIdx >= 0) {
+        // Enrich existing track with beat grid
+        const existing = originalSources[existingIdx];
+        existing.beatGrid = track.beatGrid;
+        if (existing.bpm === 0 && track.bpm > 0) {
+          existing.bpm = track.bpm;
+        }
+        trackIdToAudioId[track.trackId] = existing.id;
+      } else if (isAudio(localPath, true) && fs.existsSync(localPath)) {
+        // Create new audio entry
+        const newAudio = new Audio({
+          url: localPath,
+          id: nextId,
+          bpm: track.bpm,
+          name: track.title || localPath.substring(localPath.lastIndexOf(path.sep) + 1, localPath.lastIndexOf(".")),
+          artist: track.artist,
+          album: track.album,
+          trackNum: track.trackNumber,
+          duration: track.duration,
+          beatGrid: track.beatGrid,
+          tags: [],
+        });
+        trackIdToAudioId[track.trackId] = nextId;
+        nextId += 1;
+        originalSources.unshift(newAudio);
+        sourceURLs.unshift(localPath);
+      }
+    }
+
+    // Update library
+    this.props.onUpdateLibrary((l) => {
+      l.splice(0, l.length);
+      l.push(...originalSources);
+    });
+
+    // Process playlists
+    if (data.playlists.length > 0) {
+      this.props.onUpdatePlaylists((ps) => {
+        let plNextId = ps.length + 1;
+        ps.forEach((p) => {
+          plNextId = Math.max(p.id + 1, plNextId);
+        });
+
+        for (const rbPlaylist of data.playlists) {
+          // Resolve track IDs to FlipFlip audio IDs
+          const resolvedIds = rbPlaylist.trackIds
+            .map((tid) => trackIdToAudioId[tid])
+            .filter((id) => id != null);
+
+          if (resolvedIds.length === 0) continue;
+
+          // Check for existing playlist with same name
+          const existing = ps.find((p) => p.name === rbPlaylist.name);
+          if (existing) {
+            // Merge: append IDs not already present
+            for (const id of resolvedIds) {
+              if (!existing.audios.includes(id)) {
+                existing.audios.push(id);
+              }
+            }
+          } else {
+            ps.push(new Playlist({
+              id: plNextId,
+              name: rbPlaylist.name,
+              audios: resolvedIds,
+            }));
+            plNextId += 1;
+          }
+        }
+      });
+    }
+
+    // Kick off metadata extraction for new tracks (thumbnails etc.)
+    this.extractRekordboxMetadata(data.tracks, trackIdToAudioId);
+  }
+
+  extractRekordboxMetadata(tracks: RekordboxImportData["tracks"], trackIdToAudioId: { [key: string]: number }) {
+    const library = this.props.library;
+    let index = 0;
+
+    const extractLoop = () => {
+      if (index >= tracks.length) return;
+
+      const track = tracks[index];
+      index++;
+
+      const audioId = trackIdToAudioId[track.trackId];
+      if (audioId == null) {
+        extractLoop();
+        return;
+      }
+
+      const audio = library.find((a) => a.id === audioId);
+      if (!audio || audio.thumb) {
+        // Already has metadata/thumb, skip
+        extractLoop();
+        return;
+      }
+
+      parseFile(track.location)
+        .then((metadata: any) => {
+          if (metadata) {
+            extractMusicMetadata(audio, metadata, this.props.cachePath);
+            this.props.onUpdateLibrary((l) => {
+              // Trigger re-render with updated metadata
+              const idx = l.findIndex((a) => a.id === audioId);
+              if (idx >= 0) {
+                l[idx] = audio;
+              }
+            });
+          }
+          extractLoop();
+        })
+        .catch(() => {
+          extractLoop();
+        });
+    };
+
+    extractLoop();
   }
 
   onOpenSortMenu(e: MouseEvent) {
