@@ -1,4 +1,5 @@
 import { ST } from "./const";
+import { describeHydrusTags } from "./hydrusSearch";
 
 const scheme = "ff://proxy/";
 // IMPORTANT make sure sub schemes are same length as scheme
@@ -295,6 +296,13 @@ export function getFileGroup(url: string, pathSep: string): string {
       let tags = tagsRegex[1];
       if (!tags.startsWith("[")) {
         tags = decodeURIComponent(tags);
+      }
+      try {
+        // OR groups (nested lists) read as "a OR b".
+        const name = describeHydrusTags(JSON.parse(tags));
+        if (name != null) return name;
+      } catch {
+        // Not JSON: name it from the raw text as before.
       }
       tags = tags.substring(1, tags.length - 1);
       tags = tags.replace(/"/g, "");
