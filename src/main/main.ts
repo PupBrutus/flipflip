@@ -3,6 +3,8 @@ import path from "node:path";
 import { app, protocol, net, Menu, session } from "electron";
 import { initializeIpcEvents, releaseIpcEvents } from "./IPCEvents";
 import { releaseLink } from "./LinkManager";
+import { fetchHydrusFit } from "./hydrusFit";
+import { isHydrusFitURL } from "../common/hydrusRender";
 import { createMainMenu, createMenuTemplate } from "./MainMenu";
 import { createNewWindow, startScene } from "./WindowManager";
 import {
@@ -89,6 +91,11 @@ app.on("ready", () => {
         } else {
           url = entry.origin + "/" + url;
         }
+      }
+
+      // A Hydrus still rendered at screen size (see common/hydrusRender.ts).
+      if (isHydrusFitURL(url)) {
+        return await fetchHydrusFit(url);
       }
 
       const promise = net.fetch(url);

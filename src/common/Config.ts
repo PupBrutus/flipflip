@@ -85,6 +85,8 @@ interface DisplaySettingsI {
   maxLoadingAtOnce: number;
 
   ignoredTags: Array<string>;
+
+  hydrusRenderAtScreenSize: boolean;
 }
 
 interface GeneralSettingsI {
@@ -389,6 +391,11 @@ export class DisplaySettings implements DisplaySettingsI {
   maxLoadingAtOnce = 5;
 
   ignoredTags = new Array<string>();
+
+  // Hydrus stills are rendered by Hydrus as JPEGs just large enough for the
+  // screen, and sources list files without fetching every file's metadata
+  // first. Off: original files, as before.
+  hydrusRenderAtScreenSize = true;
 }
 
 export class GeneralSettings implements GeneralSettingsI {

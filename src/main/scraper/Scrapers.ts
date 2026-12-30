@@ -9,6 +9,12 @@ import { IF, WF } from "../../common/const";
 import Config from "../../common/Config";
 import LibrarySource from "../../common/LibrarySource";
 import {
+  classifyHydrusFiles,
+  hydrusFileURL,
+  hydrusGroupSearchURL,
+  hydrusGroupsForFilter,
+} from "../../common/hydrusRender";
+import {
   getFileGroup,
   getFileName,
   isVideo,
@@ -2063,6 +2069,46 @@ export const loadHydrus = (
       return;
     }
 
+    // Default: list every file straight from the searches, with no metadata
+    // pass; stills are rendered by Hydrus at screen size when shown (see
+    // common/hydrusRender.ts and main/hydrusFit.ts).
+    const searchIDs = async (url: string): Promise<number[]> => {
+      const res = await fetch(url, {
+        headers: { "Hydrus-Client-API-Access-Key": apiKey },
+        signal: AbortSignal.timeout(120000),
+      });
+      if (!res.ok) {
+        throw Object.assign(
+          new Error(`Hydrus answered ${res.status}: ${await res.text()}`),
+          { status: res.status },
+        );
+      }
+      return (await res.json()).file_ids ?? [];
+    };
+    const searchRendered = async () => {
+      const groups = hydrusGroupsForFilter(filter);
+      const [ordered, ...groupIDs] = await Promise.all([
+        searchIDs(source.url),
+        ...groups.map((group) =>
+          searchIDs(hydrusGroupSearchURL(source.url, group.predicate)),
+        ),
+      ]);
+      const files = classifyHydrusFiles(
+        ordered,
+        groups.map((group, i) => ({ group, ids: groupIDs[i] })),
+      );
+      pm({
+        data: files.map(({ id, group }) =>
+          hydrusFileURL(hydrusURL, apiKey, id, group),
+        ),
+        allPosts: new Map<string, string>(),
+        weight: weight,
+        helpers: helpers,
+        source: source,
+        timeout: timeout,
+      });
+    };
+
     let pages = 0;
     const search = () => {
       wretch(source.url)
@@ -2136,7 +2182,6 @@ export const loadHydrus = (
                 isImage(metadata.ext, true)) ||
               (filter == IF.animated &&
                 metadata.ext.toLowerCase().endsWith(".gif")) ||
-              isVideo(metadata.ext, true) ||
               (filter == IF.videos && isVideo(metadata.ext, true))
             ) {
               images.push(
@@ -2175,7 +2220,25 @@ export const loadHydrus = (
         );
     };
 
-    search();
+    if (config.displaySettings.hydrusRenderAtScreenSize !== false) {
+      searchRendered().catch((e) => {
+        if (e?.status == 400) {
+          // This Hydrus doesn't take a filetype predicate: list files the old
+          // way, from their metadata.
+          console.warn("Hydrus filetype search failed, using metadata:", e);
+          search();
+        } else {
+          pm({
+            error: e?.message ?? String(e),
+            helpers: helpers,
+            source: source,
+            timeout: timeout,
+          });
+        }
+      });
+    } else {
+      search();
+    }
   } else {
     let systemMessage = undefined;
     if (!hydrusAlerted) {

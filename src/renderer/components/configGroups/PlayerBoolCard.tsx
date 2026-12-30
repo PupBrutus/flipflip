@@ -169,6 +169,27 @@ export default class PlayerBoolCard extends React.Component<PlayerBoolCardProps>
             />
           </Tooltip>
         </Grid>
+        <Grid item xs={12}>
+          <Tooltip
+            disableInteractive
+            title="If enabled, Hydrus renders still images as JPEGs just large enough for your screen, and Hydrus sources start without first fetching every file's details. If disabled, the original files are used, as before. Changes apply to sources loaded after this."
+          >
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={
+                    this.props.displaySettings.hydrusRenderAtScreenSize !==
+                    false
+                  }
+                  onChange={(e) =>
+                    this.onBoolInput("hydrusRenderAtScreenSize", e)
+                  }
+                />
+              }
+              label="Hydrus: Render at Screen Size"
+            />
+          </Tooltip>
+        </Grid>
       </Grid>
     );
   }
