@@ -11,6 +11,7 @@
     "make": "electron-forge make",
     "publish": "electron-forge publish",
     "lint": "eslint --ext .ts,.tsx .",
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON test/*.test.mjs",
     "format": "prettier --ignore-path ./.gitignore --write \"**/*.+(js|ts|tsx|json)\""
   },
   "keywords": [],
@@ -43,6 +44,7 @@
     "file-loader": "^6.2.0",
     "fork-ts-checker-webpack-plugin": "^7.3.0",
     "globals": "^17.14.0",
+    "node-gyp": "^11.5.0",
     "node-loader": "^2.1.0",
     "prettier": "^3.10.1",
     "style-loader": "^4.0.0",
@@ -100,6 +102,9 @@
     "uuid": "^14.0.3",
     "web-audio-beat-detector": "^8.2.39",
     "wretch": "^1.7.10"
+  },
+  "optionalDependencies": {
+    "flipflip-link-native": "file:./native/link"
   },
   "resolutions": {
     "@types/node": "26",
