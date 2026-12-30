@@ -77,6 +77,8 @@ import ScenePickerInitResponse from "../common/ScenePickerInitResponse";
 import HydrusAuthResponse from "../common/HydrusAuthResponse";
 import OpenScriptResponse from "../common/OpenScriptResponse";
 import { processAllURLs } from "./scraper/Scrapers";
+import { configureLink, getLinkState } from "./LinkManager";
+import { LinkOptions } from "../common/LinkState";
 
 // Define functions
 function openExternal(url: string) {
@@ -1393,6 +1395,10 @@ export function initializeIpcEvents() {
   ipcMain.handle(IPC.markOffline, onMarkOffline);
   ipcMain.handle(IPC.getTextFromURL, onGetTextFromURL);
   ipcMain.handle(IPC.getSubtitles, onGetSubtitles);
+  ipcMain.on(IPC.linkConfigure, (_event, options: LinkOptions) =>
+    configureLink(options),
+  );
+  ipcMain.handle(IPC.linkGetState, () => getLinkState());
 }
 
 export function releaseIpcEvents() {

@@ -19,6 +19,7 @@ import BackupCard from "../configGroups/BackupCard";
 import APICard from "../configGroups/APICard";
 import ThemeCard from "../configGroups/ThemeCard";
 import WatermarkCard from "../configGroups/WatermarkCard";
+import LinkCard from "../configGroups/LinkCard";
 import Masonry from "@mui/lab/Masonry";
 
 interface GeneralConfigProps {
@@ -94,6 +95,15 @@ export default class GeneralConfig extends React.Component<GeneralConfigProps> {
                   settings={this.props.config.remoteSettings}
                   onUpdateSettings={this.props.onUpdateRemoteSettings}
                   onUpdateConfig={this.props.onUpdateConfig}
+                />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent>
+                <LinkCard
+                  settings={this.props.config.generalSettings}
+                  onUpdateSettings={this.props.onUpdateGeneralSettings}
                 />
               </CardContent>
             </Card>

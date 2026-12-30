@@ -14,6 +14,15 @@ import Config from "../common/Config";
 import en from "../common/en";
 import parseRange from "range-parser";
 
+// FLIPFLIP_DATA_DIR keeps a separate profile (library, settings and Chromium
+// caches), e.g. for testing a development build next to an installed FlipFlip.
+// It has to be applied before anything reads the paths, so it lives here.
+const dataDirOverride = process.env.FLIPFLIP_DATA_DIR;
+if (dataDirOverride) {
+  app.setPath("appData", path.resolve(dataDirOverride));
+  app.setPath("userData", path.join(path.resolve(dataDirOverride), "flipflip"));
+}
+
 export const saveDir = path.join(app.getPath("appData"), "flipflip");
 export const savePath = path.join(saveDir, "data.json");
 export const portablePath = path.join(

@@ -301,6 +301,9 @@ const IPC = {
   markOffline: "ipc.markOffline",
   getTextFromURL: "ipc.getTextFromURL",
   getSubtitles: "ipc.getSubtitles",
+  linkConfigure: "ipc.linkConfigure",
+  linkGetState: "ipc.linkGetState",
+  linkState: "ipc.linkState",
 };
 
 const MO = {

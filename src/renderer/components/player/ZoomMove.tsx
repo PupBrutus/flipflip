@@ -5,6 +5,8 @@ import { HTF, TF, VTF } from "../../../common/const";
 import { getEaseFunction } from "../../data/utils";
 import Scene from "../../../common/Scene";
 import Audio from "../../../common/Audio";
+import { bpmDuration } from "../../data/LinkClock";
+import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 interface ZoomMoveProps {
   scene: Scene;
@@ -133,9 +135,8 @@ export default class ZoomMove extends React.Component<ZoomMoveProps> {
           ) + this.props.scene.transDurationMin;
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.transBPMMulti / 10;
-        const bpm = this.props.currentAudio?.bpm ?? 60;
-        transDuration = 60000 / (bpm * bpmMulti);
+        const bpmMulti = bpmMultiFactor(this.props.scene.transBPMMulti);
+        transDuration = bpmDuration(bpmMulti, this.props.currentAudio?.bpm);
         // If we cannot parse this, default to 1s
         if (!transDuration) {
           transDuration = 1000;

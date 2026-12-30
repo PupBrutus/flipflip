@@ -24,6 +24,12 @@ import Overlay from "./Overlay";
 import WeightGroup from "./WeightGroup";
 import CaptionScript from "./CaptionScript";
 import { SceneBase } from "./SceneBase";
+import {
+  BPM_MULTI_DEFAULT,
+  BPM_MULTI_FORMAT,
+  migrateBPMMultis,
+  SCENE_BPM_MULTI_KEYS,
+} from "./bpmMulti";
 
 export default class Scene implements SceneBase {
   id: number = 0;
@@ -36,14 +42,16 @@ export default class Scene implements SceneBase {
   timingMin = 200;
   timingMax = 1200;
   timingSinRate = 100;
-  timingBPMMulti = 10;
+  timingBPMMulti = BPM_MULTI_DEFAULT;
+  // BPM multipliers are exponents (see common/bpmMulti.ts)
+  bpmMultiFormat = BPM_MULTI_FORMAT;
   backForth = false;
   backForthTF = TF.constant;
   backForthConstant = 1000;
   backForthMin = 200;
   backForthMax = 1200;
   backForthSinRate = 100;
-  backForthBPMMulti = 10;
+  backForthBPMMulti = BPM_MULTI_DEFAULT;
   imageType = IT.fitBestNoClip;
   backgroundType = BT.blur;
   backgroundColor = "#000000";
@@ -102,7 +110,7 @@ export default class Scene implements SceneBase {
   transDurationMin = 1000;
   transDurationMax = 7000;
   transSinRate = 100;
-  transBPMMulti = 10;
+  transBPMMulti = BPM_MULTI_DEFAULT;
   transEase = EA.linear;
   transExp = 6;
   transAmp = 20;
@@ -116,7 +124,7 @@ export default class Scene implements SceneBase {
   fadeDurationMin = 100;
   fadeDurationMax = 700;
   fadeSinRate = 100;
-  fadeBPMMulti = 10;
+  fadeBPMMulti = BPM_MULTI_DEFAULT;
   fadeEase = EA.linear;
   fadeExp = 6;
   fadeAmp = 20;
@@ -131,7 +139,7 @@ export default class Scene implements SceneBase {
   slideDurationMin = 100;
   slideDurationMax = 700;
   slideSinRate = 100;
-  slideBPMMulti = 10;
+  slideBPMMulti = BPM_MULTI_DEFAULT;
   slideEase = EA.linear;
   slideExp = 6;
   slideAmp = 20;
@@ -147,13 +155,13 @@ export default class Scene implements SceneBase {
   strobeTimeMin = 100;
   strobeTimeMax = 300;
   strobeSinRate = 100;
-  strobeBPMMulti = 10;
+  strobeBPMMulti = BPM_MULTI_DEFAULT;
   strobeDelayTF = TF.constant;
   strobeDelay = 200;
   strobeDelayMin = 100;
   strobeDelayMax = 300;
   strobeDelaySinRate = 100;
-  strobeDelayBPMMulti = 10;
+  strobeDelayBPMMulti = BPM_MULTI_DEFAULT;
   strobeColorType = SC.color;
   strobeColor = "#FFFFFF";
   strobeColorSet: Array<string> = [];
@@ -170,13 +178,13 @@ export default class Scene implements SceneBase {
   fadeIODurationMin = 2000;
   fadeIODurationMax = 5000;
   fadeIOSinRate = 100;
-  fadeIOBPMMulti = 10;
+  fadeIOBPMMulti = BPM_MULTI_DEFAULT;
   fadeIODelayTF = TF.constant;
   fadeIODelay = 2000;
   fadeIODelayMin = 2000;
   fadeIODelayMax = 5000;
   fadeIODelaySinRate = 100;
-  fadeIODelayBPMMulti = 10;
+  fadeIODelayBPMMulti = BPM_MULTI_DEFAULT;
   fadeIOStartOpacity = 100;
   fadeIOStartEase = EA.linear;
   fadeIOStartExp = 6;
@@ -196,7 +204,7 @@ export default class Scene implements SceneBase {
   panDurationMin = 2000;
   panDurationMax = 5000;
   panSinRate = 100;
-  panBPMMulti = 10;
+  panBPMMulti = BPM_MULTI_DEFAULT;
   panHorizTransType = HTF.none;
   panHorizTransImg = false;
   panHorizTransLevel = 10;
@@ -392,21 +400,33 @@ export default class Scene implements SceneBase {
       this.textSource = "https://hastebin.com/raw/" + this.textSource;
     }
 
-    if (this.timingBPMMulti <= 0) {
-      this.timingBPMMulti = -1 * (this.timingBPMMulti - 2);
+    // Data from before the exponent format: first the oldest encoding
+    // (<= 0 meant 1/(2 - value)x) to x10, then x10 to exponents. Exponents can
+    // be negative, so this must never run on current data.
+    const legacyBPMMulti =
+      init != null && init.bpmMultiFormat !== BPM_MULTI_FORMAT;
+    if (legacyBPMMulti) {
+      if (this.timingBPMMulti <= 0) {
+        this.timingBPMMulti = -1 * (this.timingBPMMulti - 2);
+      }
+      if (this.transBPMMulti <= 0) {
+        this.transBPMMulti = -1 * (this.transBPMMulti - 2);
+      }
+      if (this.fadeBPMMulti <= 0) {
+        this.fadeBPMMulti = -1 * (this.fadeBPMMulti - 2);
+      }
+      if (this.strobeBPMMulti <= 0) {
+        this.strobeBPMMulti = -1 * (this.strobeBPMMulti - 2);
+      }
+      if (this.strobeDelayBPMMulti <= 0) {
+        this.strobeDelayBPMMulti = -1 * (this.strobeDelayBPMMulti - 2);
+      }
     }
-    if (this.transBPMMulti <= 0) {
-      this.transBPMMulti = -1 * (this.transBPMMulti - 2);
-    }
-    if (this.fadeBPMMulti <= 0) {
-      this.fadeBPMMulti = -1 * (this.fadeBPMMulti - 2);
-    }
-    if (this.strobeBPMMulti <= 0) {
-      this.strobeBPMMulti = -1 * (this.strobeBPMMulti - 2);
-    }
-    if (this.strobeDelayBPMMulti <= 0) {
-      this.strobeDelayBPMMulti = -1 * (this.strobeDelayBPMMulti - 2);
-    }
+    migrateBPMMultis(
+      this as unknown as Record<string, unknown>,
+      init as Record<string, unknown> | undefined,
+      SCENE_BPM_MULTI_KEYS,
+    );
 
     if (this.audios) {
       this.audioPlaylists = this.audios

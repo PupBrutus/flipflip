@@ -22,6 +22,13 @@ import en from "../../../common/en";
 import Audio from "../../../common/Audio";
 import { SceneBase } from "../../../common/SceneBase";
 import { styled } from "@mui/material/styles";
+import { isLinkActive } from "../../data/LinkClock";
+import {
+  BPM_MULTI_MARKS,
+  BPM_MULTI_MAX,
+  BPM_MULTI_MIN,
+  bpmMultiLabel,
+} from "../../../common/bpmMulti";
 
 const FullWidthCollapse = styled(Collapse)(() => ({
   width: "100%",
@@ -96,10 +103,11 @@ class SlideCard<T extends SceneBase> extends React.Component<
       repeat: string;
     }[];
     const hasBPM =
-      !!playlists &&
-      playlists.length &&
-      playlists[0].audios.length &&
-      playlists[0].audios[0].bpm;
+      (!!playlists &&
+        playlists.length &&
+        playlists[0].audios.length &&
+        playlists[0].audios[0].bpm) ||
+      isLinkActive();
     return (
       <Grid
         container
@@ -257,17 +265,20 @@ class SlideCard<T extends SceneBase> extends React.Component<
                     component="div"
                     color="textSecondary"
                   >
-                    BPM Multiplier {this.props.scene.slideBPMMulti / 10}x
+                    BPM Multiplier{" "}
+                    {bpmMultiLabel(this.props.scene.slideBPMMulti)}
                   </Typography>
                   <Slider
-                    min={1}
-                    max={100}
+                    min={BPM_MULTI_MIN}
+                    max={BPM_MULTI_MAX}
+                    step={null}
+                    marks={BPM_MULTI_MARKS}
                     defaultValue={slideBPMMulti}
                     onChangeCommitted={(e, value) =>
                       this.onSliderChange("slideBPMMulti", e, value)
                     }
                     valueLabelDisplay="auto"
-                    valueLabelFormat={(v) => v / 10 + "x"}
+                    valueLabelFormat={bpmMultiLabel}
                     aria-labelledby="slide-bpm-multi-slider"
                   />
                 </FullWidthCollapse>

@@ -9,6 +9,8 @@ import {
 import { SC, SL, TF } from "../../../common/const";
 import Scene from "../../../common/Scene";
 import Audio from "../../../common/Audio";
+import { bpmDelay, bpmDuration } from "../../data/LinkClock";
+import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 interface StrobeProps {
   toggleStrobe?: boolean;
@@ -123,7 +125,16 @@ export default class Strobe extends React.Component<StrobeProps, StrobeState> {
 
   strobe() {
     const duration = this.getDuration();
-    const delay = this.props.scene.strobePulse ? this.getDelay() : duration;
+    // Without pulse the loop repeats every duration; at BPM timing that
+    // repeat goes on the beat grid (the same as duration unless Link is on).
+    const delay = this.props.scene.strobePulse
+      ? this.getDelay()
+      : this.props.scene.strobeTF == TF.bpm
+        ? bpmDelay(
+            bpmMultiFactor(this.props.scene.strobeBPMMulti),
+            this.props.currentAudio?.bpm,
+          ) || duration
+        : duration;
     this.setState({
       toggleStrobe: !this.state.toggleStrobe,
       duration: duration,
@@ -213,9 +224,8 @@ export default class Strobe extends React.Component<StrobeProps, StrobeState> {
           ) + Math.max(this.props.scene.strobeTimeMin, 10);
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.strobeBPMMulti / 10;
-        const bpm = this.props.currentAudio?.bpm ?? 60;
-        duration = 60000 / (bpm * bpmMulti);
+        const bpmMulti = bpmMultiFactor(this.props.scene.strobeBPMMulti);
+        duration = bpmDuration(bpmMulti, this.props.currentAudio?.bpm);
         // If we cannot parse this, default to 1s
         if (!duration) {
           duration = 1000;
@@ -259,9 +269,8 @@ export default class Strobe extends React.Component<StrobeProps, StrobeState> {
           ) + this.props.scene.strobeDelayMin;
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.strobeDelayBPMMulti / 10;
-        const bpm = this.props.currentAudio?.bpm ?? 60;
-        delay = 60000 / (bpm * bpmMulti);
+        const bpmMulti = bpmMultiFactor(this.props.scene.strobeDelayBPMMulti);
+        delay = bpmDelay(bpmMulti, this.props.currentAudio?.bpm);
         // If we cannot parse this, default to 1s
         if (!delay) {
           delay = 1000;

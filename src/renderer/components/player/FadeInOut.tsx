@@ -5,6 +5,8 @@ import { TF } from "../../../common/const";
 import { getEaseFunction } from "../../data/utils";
 import Scene from "../../../common/Scene";
 import Audio from "../../../common/Audio";
+import { bpmDelay, bpmDuration } from "../../data/LinkClock";
+import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 interface FadeInOutProps {
   toggleFade?: boolean;
@@ -171,7 +173,16 @@ export default class FadeInOut extends React.Component<
 
   fade() {
     const duration = this.getDuration();
-    const delay = this.props.scene.fadeIOPulse ? this.getDelay() : duration;
+    // Without pulse the loop repeats every duration; at BPM timing that
+    // repeat goes on the beat grid (the same as duration unless Link is on).
+    const delay = this.props.scene.fadeIOPulse
+      ? this.getDelay()
+      : this.props.scene.fadeIOTF == TF.bpm
+        ? bpmDelay(
+            bpmMultiFactor(this.props.scene.fadeIOBPMMulti),
+            this.props.currentAudio?.bpm,
+          ) || duration
+        : duration;
     this.setState({
       toggleFade: !this.state.toggleFade,
       duration: duration,
@@ -265,9 +276,8 @@ export default class FadeInOut extends React.Component<
           ) + Math.max(this.props.scene.fadeIODurationMin, 10);
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.fadeIOBPMMulti / 10;
-        const bpm = this.props.currentAudio?.bpm ?? 60;
-        duration = 60000 / (bpm * bpmMulti);
+        const bpmMulti = bpmMultiFactor(this.props.scene.fadeIOBPMMulti);
+        duration = bpmDuration(bpmMulti, this.props.currentAudio?.bpm);
         // If we cannot parse this, default to 1s
         if (!duration) {
           duration = 1000;
@@ -312,9 +322,8 @@ export default class FadeInOut extends React.Component<
           ) + this.props.scene.fadeIODelayMin;
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.fadeIODelayBPMMulti / 10;
-        const bpm = this.props.currentAudio?.bpm ?? 60;
-        delay = 60000 / (bpm * bpmMulti);
+        const bpmMulti = bpmMultiFactor(this.props.scene.fadeIODelayBPMMulti);
+        delay = bpmDelay(bpmMulti, this.props.currentAudio?.bpm);
         // If we cannot parse this, default to 1s
         if (!delay) {
           delay = 1000;

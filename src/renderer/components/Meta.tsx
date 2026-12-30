@@ -20,6 +20,7 @@ import {
 
 import { SP } from "../../common/const";
 import * as actions from "../data/actions";
+import { initLinkClock, setLinkLeadMs } from "../data/LinkClock";
 import ErrorBoundary from "./ErrorBoundary";
 import ScenePicker from "./ScenePicker";
 import ConfigForm from "./config/ConfigForm";
@@ -91,6 +92,7 @@ export default class Meta extends React.Component<unknown, AppStorageState> {
     });
 
     this._removeOnStartScene = window.ipc.onStartScene(this.startScene);
+    initLinkClock();
 
     // Disable react-sound's verbose console output
     (window as any).soundManager.setup({ debugMode: false });
@@ -122,11 +124,33 @@ export default class Meta extends React.Component<unknown, AppStorageState> {
     actions.cleanBackups(this.state.config);
   };
 
+  applyLinkSettings(prevState: AppStorageState) {
+    const next = this.state?.config?.generalSettings;
+    if (next == null) {
+      return;
+    }
+    const prev = prevState?.config?.generalSettings;
+    if (
+      prev == null ||
+      prev.linkEnabled !== next.linkEnabled ||
+      prev.linkQuantum !== next.linkQuantum
+    ) {
+      window.ipc.linkConfigure({
+        enabled: !!next.linkEnabled,
+        quantum: next.linkQuantum,
+      });
+    }
+    if (prev == null || prev.linkLeadMs !== next.linkLeadMs) {
+      setLinkLeadMs(next.linkLeadMs);
+    }
+  }
+
   createBackup = () => {
     actions.createBackup(this.state);
   };
 
   componentDidUpdate(prevProps: unknown, prevState: AppStorageState) {
+    this.applyLinkSettings(prevState);
     if (
       prevState?.version !== this.state?.version ||
       prevState?.config !== this.state?.config ||

@@ -1,4 +1,10 @@
 import {
+  BPM_MULTI_DEFAULT,
+  BPM_MULTI_FORMAT,
+  migrateBPMMultis,
+  SCENE_BPM_MULTI_KEYS,
+} from "./bpmMulti";
+import {
   BT,
   EA,
   GO,
@@ -104,6 +110,10 @@ interface GeneralSettingsI {
   watermarkFontFamily: string;
   watermarkFontSize: number;
   watermarkColor: string;
+
+  linkEnabled: boolean;
+  linkQuantum: number;
+  linkLeadMs: number;
 }
 
 export class SceneSettings implements SceneSettingsI {
@@ -115,14 +125,16 @@ export class SceneSettings implements SceneSettingsI {
   timingMin = 200;
   timingMax = 1200;
   timingSinRate = 100;
-  timingBPMMulti = 10;
+  timingBPMMulti = BPM_MULTI_DEFAULT;
+  // BPM multipliers are exponents (see common/bpmMulti.ts)
+  bpmMultiFormat = BPM_MULTI_FORMAT;
   backForth = false;
   backForthTF = TF.constant;
   backForthConstant = 1000;
   backForthMin = 200;
   backForthMax = 1200;
   backForthSinRate = 100;
-  backForthBPMMulti = 10;
+  backForthBPMMulti = BPM_MULTI_DEFAULT;
   imageTypeFilter = IF.any;
   imageOrientation = OT.original;
   videoOrientation = OT.original;
@@ -157,7 +169,7 @@ export class SceneSettings implements SceneSettingsI {
   transDurationMin = 1000;
   transDurationMax = 7000;
   transSinRate = 100;
-  transBPMMulti = 10;
+  transBPMMulti = BPM_MULTI_DEFAULT;
   transEase = EA.linear;
   transExp = 6;
   transAmp = 20;
@@ -170,7 +182,7 @@ export class SceneSettings implements SceneSettingsI {
   fadeDurationMin = 100;
   fadeDurationMax = 700;
   fadeSinRate = 100;
-  fadeBPMMulti = 10;
+  fadeBPMMulti = BPM_MULTI_DEFAULT;
   fadeEase = EA.linear;
   fadeExp = 6;
   fadeAmp = 20;
@@ -184,7 +196,7 @@ export class SceneSettings implements SceneSettingsI {
   slideDurationMin = 100;
   slideDurationMax = 700;
   slideSinRate = 100;
-  slideBPMMulti = 10;
+  slideBPMMulti = BPM_MULTI_DEFAULT;
   slideEase = EA.linear;
   slideExp = 6;
   slideAmp = 20;
@@ -197,13 +209,13 @@ export class SceneSettings implements SceneSettingsI {
   fadeIODurationMin = 2000;
   fadeIODurationMax = 5000;
   fadeIOSinRate = 100;
-  fadeIOBPMMulti = 10;
+  fadeIOBPMMulti = BPM_MULTI_DEFAULT;
   fadeIODelayTF = TF.constant;
   fadeIODelay = 2000;
   fadeIODelayMin = 2000;
   fadeIODelayMax = 5000;
   fadeIODelaySinRate = 100;
-  fadeIODelayBPMMulti = 10;
+  fadeIODelayBPMMulti = BPM_MULTI_DEFAULT;
   fadeIOStartOpacity = 100;
   fadeIOStartEase = EA.linear;
   fadeIOStartExp = 6;
@@ -222,7 +234,7 @@ export class SceneSettings implements SceneSettingsI {
   panDurationMin = 2000;
   panDurationMax = 5000;
   panSinRate = 100;
-  panBPMMulti = 10;
+  panBPMMulti = BPM_MULTI_DEFAULT;
   panHorizTransType = HTF.none;
   panHorizTransImg = false;
   panHorizTransLevel = 10;
@@ -289,13 +301,13 @@ export class SceneSettings implements SceneSettingsI {
   strobeTimeMin = 100;
   strobeTimeMax = 300;
   strobeSinRate = 100;
-  strobeBPMMulti = 10;
+  strobeBPMMulti = BPM_MULTI_DEFAULT;
   strobeDelayTF = TF.constant;
   strobeDelay = 200;
   strobeDelayMin = 100;
   strobeDelayMax = 300;
   strobeDelaySinRate = 100;
-  strobeDelayBPMMulti = 10;
+  strobeDelayBPMMulti = BPM_MULTI_DEFAULT;
   strobeColorType = SC.color;
   strobeColor = "#FFFFFF";
   strobeColorSet: Array<string> = [];
@@ -402,6 +414,14 @@ export class GeneralSettings implements GeneralSettingsI {
   watermarkFontFamily = "Arial Black,Arial Bold,Gadget,sans-serif";
   watermarkFontSize = 14;
   watermarkColor = "#FFFFFF";
+
+  // Ableton Link: follow the session's tempo and beat in all BPM timing.
+  linkEnabled = false;
+  // Beats per bar; grid points are laid out from the bar's downbeat.
+  linkQuantum = 4;
+  // Fire beat-synced changes this many ms early, to cover output latency
+  // (e.g. a capture card and a video mixer downstream).
+  linkLeadMs = 0;
 }
 
 export class Tutorials {
@@ -431,6 +451,16 @@ export default class Config {
 
   constructor(init?: Partial<Config>) {
     Object.assign(this, init);
+
+    // Convert old x10 BPM multipliers before missing keys (and the format
+    // marker) are filled in from the defaults below.
+    if (init?.defaultScene != null) {
+      migrateBPMMultis(
+        this.defaultScene as Record<string, unknown>,
+        init.defaultScene as Record<string, unknown>,
+        SCENE_BPM_MULTI_KEYS,
+      );
+    }
 
     // Add any missing keys (keeps config up-to-date)
     for (const key of Object.keys(new SceneSettings())) {

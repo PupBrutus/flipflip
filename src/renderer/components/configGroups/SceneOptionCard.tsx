@@ -41,6 +41,13 @@ import Audio from "../../../common/Audio";
 import SceneGrid from "../../../common/SceneGrid";
 import { SceneBase } from "../../../common/SceneBase";
 import { styled } from "@mui/material/styles";
+import { isLinkActive } from "../../data/LinkClock";
+import {
+  BPM_MULTI_MARKS,
+  BPM_MULTI_MAX,
+  BPM_MULTI_MIN,
+  bpmMultiLabel,
+} from "../../../common/bpmMulti";
 
 const FullWidthCollapse = styled(Collapse)(() => ({
   width: "100%",
@@ -160,10 +167,11 @@ class SceneOptionCard<T extends SceneBase> extends React.Component<
       repeat: string;
     }[];
     const hasBPM =
-      !!playlists &&
-      playlists.length &&
-      playlists[0].audios.length &&
-      playlists[0].audios[0].bpm;
+      (!!playlists &&
+        playlists.length &&
+        playlists[0].audios.length &&
+        playlists[0].audios[0].bpm) ||
+      isLinkActive();
     return (
       <Grid container spacing={2} alignItems="center">
         <Grid
@@ -269,17 +277,20 @@ class SceneOptionCard<T extends SceneBase> extends React.Component<
                   component="div"
                   color="textSecondary"
                 >
-                  BPM Multiplier {this.props.scene.timingBPMMulti / 10}x
+                  BPM Multiplier{" "}
+                  {bpmMultiLabel(this.props.scene.timingBPMMulti)}
                 </Typography>
                 <Slider
-                  min={1}
-                  max={100}
+                  min={BPM_MULTI_MIN}
+                  max={BPM_MULTI_MAX}
+                  step={null}
+                  marks={BPM_MULTI_MARKS}
                   defaultValue={timingBPMMulti}
                   onChangeCommitted={(e, value) =>
                     this.onSliderChange("timingBPMMulti", e, value)
                   }
                   valueLabelDisplay="auto"
-                  valueLabelFormat={(v) => v / 10 + "x"}
+                  valueLabelFormat={bpmMultiLabel}
                   aria-labelledby="scene-bpm-multi-slider"
                 />
               </FullWidthCollapse>
@@ -484,17 +495,20 @@ class SceneOptionCard<T extends SceneBase> extends React.Component<
                     component="div"
                     color="textSecondary"
                   >
-                    BPM Multiplier {this.props.scene.backForthBPMMulti / 10}x
+                    BPM Multiplier{" "}
+                    {bpmMultiLabel(this.props.scene.backForthBPMMulti)}
                   </Typography>
                   <Slider
-                    min={1}
-                    max={100}
+                    min={BPM_MULTI_MIN}
+                    max={BPM_MULTI_MAX}
+                    step={null}
+                    marks={BPM_MULTI_MARKS}
                     defaultValue={backForthBPMMulti}
                     onChangeCommitted={(e, value) =>
                       this.onSliderChange("backForthBPMMulti", e, value)
                     }
                     valueLabelDisplay="auto"
-                    valueLabelFormat={(v) => v / 10 + "x"}
+                    valueLabelFormat={bpmMultiLabel}
                     aria-labelledby="bf-bpm-multi-slider"
                   />
                 </FullWidthCollapse>
