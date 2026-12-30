@@ -76,6 +76,7 @@ declare global {
       setAllwaysOnTop: (alwaysOnTop: boolean) => void;
       setMenuBarVisibility: (showMenu: boolean) => void;
       setFullScreen: (fullScreen: boolean) => void;
+      getFullScreen: () => Promise<boolean>;
       playerMenuSetPlayPause: (play: boolean) => void;
       onPlayerMenuPlayPause: (callback: () => void) => () => void;
       onPlayerMenuHistoryBack: (callback: () => void) => () => void;

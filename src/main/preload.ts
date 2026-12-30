@@ -169,6 +169,7 @@ contextBridge.exposeInMainWorld("ipc", {
     ipcRenderer.send(IPC.setMenuBarVisibility, showMenu),
   setFullScreen: (fullScreen: boolean) =>
     ipcRenderer.send(IPC.setFullScreen, fullScreen),
+  getFullScreen: () => ipcRenderer.invoke(IPC.getFullScreen),
   playerMenuSetPlayPause: (play: boolean) =>
     ipcRenderer.send(IPC.playerMenuSetPlayPause, play),
   copyImageToClipboard: (sourceURL: string) =>

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 import wretch from "wretch";
 import {
+  BrowserWindow,
   ipcMain,
   IpcMainEvent,
   IpcMainInvokeEvent,
@@ -78,6 +79,10 @@ import HydrusAuthResponse from "../common/HydrusAuthResponse";
 import OpenScriptResponse from "../common/OpenScriptResponse";
 import { processAllURLs } from "./scraper/Scrapers";
 import { configureLink, getLinkState } from "./LinkManager";
+
+const FULLSCREEN_RETRY_MS = 500;
+// Latest full-screen request per window, so a retry never undoes a newer one.
+const fullScreenRequests = new WeakMap<BrowserWindow, number>();
 import { LinkOptions } from "../common/LinkState";
 
 // Define functions
@@ -332,6 +337,24 @@ function onSetFullScreen(ev: IpcMainEvent, fullScreen: boolean) {
 
   window.setFullScreen(fullScreen);
   PlayerMenu.setFullScreen(fullScreen);
+  // Some Wayland compositors drop a request made while the window is still
+  // being configured (e.g. right as the player opens): ask once more if it
+  // didn't take, unless a newer request has been made since.
+  const request = (fullScreenRequests.get(window) ?? 0) + 1;
+  fullScreenRequests.set(window, request);
+  setTimeout(() => {
+    if (
+      !window.isDestroyed() &&
+      fullScreenRequests.get(window) === request &&
+      window.isFullScreen() !== fullScreen
+    ) {
+      window.setFullScreen(fullScreen);
+    }
+  }, FULLSCREEN_RETRY_MS);
+}
+
+function onGetFullScreen(ev: IpcMainInvokeEvent): boolean {
+  return getWindow(ev.sender.id)?.isFullScreen() ?? false;
 }
 
 function copyImageToClipboard(url: string) {
@@ -1350,6 +1373,7 @@ export function initializeIpcEvents() {
   ipcMain.on(IPC.setAllwaysOnTop, onSetAlwaysOnTop);
   ipcMain.on(IPC.setMenuBarVisibility, onSetMenuBarVisibility);
   ipcMain.on(IPC.setFullScreen, onSetFullScreen);
+  ipcMain.handle(IPC.getFullScreen, onGetFullScreen);
   ipcMain.on(IPC.playerMenuSetPlayPause, onPlayerMenuSetPlayPause);
   ipcMain.on(IPC.copyImageToClipboard, onCopyImageToClipboard);
   ipcMain.on(IPC.showPlayerContextMenu, onShowPlayerContextMenu);

@@ -301,6 +301,7 @@ const IPC = {
   markOffline: "ipc.markOffline",
   getTextFromURL: "ipc.getTextFromURL",
   getSubtitles: "ipc.getSubtitles",
+  getFullScreen: "ipc.getFullScreen",
   linkConfigure: "ipc.linkConfigure",
   linkGetState: "ipc.linkGetState",
   linkState: "ipc.linkState",
