@@ -305,6 +305,8 @@ const IPC = {
   linkConfigure: "ipc.linkConfigure",
   linkGetState: "ipc.linkGetState",
   linkState: "ipc.linkState",
+  linkSetBeat1: "ipc.linkSetBeat1",
+  linkResetBeat1: "ipc.linkResetBeat1",
 };
 
 const MO = {

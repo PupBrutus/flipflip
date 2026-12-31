@@ -2,7 +2,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { beatsToNextGridPoint } from "../src/common/linkGrid.ts";
+import {
+  applyBarOffset,
+  barOffsetForTap,
+  beatsToNextGridPoint,
+} from "../src/common/linkGrid.ts";
 
 const near = (actual, expected, msg) =>
   assert.ok(
@@ -75,4 +79,33 @@ test("a jittery timer chain stays on the grid with no doubles or skips", () => {
       assert.ok(ok, `interval ${interval}: gap ${gap} at step ${i}`);
     }
   }
+});
+
+test("a tap makes that moment beat 1", () => {
+  // Sampled at phase 2.5 at t=10000 ms, 120 BPM (500 ms a beat); the tap was
+  // 250 ms earlier, at phase 2.0.
+  near(
+    barOffsetForTap(2.5, 10000, 120, 9750, 4),
+    2,
+    "offset is the phase at the tap",
+  );
+  // Working back across the downbeat wraps into 0..quantum.
+  near(barOffsetForTap(0.25, 10000, 120, 9750, 4), 3.75, "wraps");
+  // A tap after the sample works forward.
+  near(barOffsetForTap(3.5, 10000, 120, 10500, 4), 0.5, "forward");
+  assert.equal(barOffsetForTap(1, 0, 0, 0, 4), 0, "no tempo");
+});
+
+test("the offset moves beat 1 for the grid", () => {
+  const tapped = barOffsetForTap(2.5, 10000, 120, 10000, 4);
+  // At the tap the shifted position is the downbeat.
+  const atTap = applyBarOffset(2.5, 10.5, 4, tapped);
+  near(atTap.phase, 0, "phase 0 at the tap");
+  near(atTap.beat, 8, "beat stays a whole bar count");
+  // One beat later it is beat 2, and the next bar-long change is 3 beats away.
+  const later = applyBarOffset(3.5, 11.5, 4, tapped);
+  near(later.phase, 1, "beat 2");
+  near(beatsToNextGridPoint(later.phase, later.beat, 4, 4), 3, "next beat 1");
+  // Zero offset changes nothing.
+  assert.deepEqual(applyBarOffset(1.2, 5.2, 4, 0), { phase: 1.2, beat: 5.2 });
 });

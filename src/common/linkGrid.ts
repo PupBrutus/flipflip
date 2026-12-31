@@ -36,3 +36,38 @@ export function beatsToNextGridPoint(
   }
   return Math.ceil((beat + minGap) / intervalBeats) * intervalBeats - beat;
 }
+
+/**
+ * The bar offset (beats, 0..quantum) that makes the moment `tapAt` beat 1:
+ * Link's bar position at `tapAt`, worked back from a sample (`phase` at
+ * `sampleAt`, both epoch ms) at `tempo`.
+ */
+export function barOffsetForTap(
+  phase: number,
+  sampleAt: number,
+  tempo: number,
+  tapAt: number,
+  quantum: number,
+): number {
+  if (!(quantum > 0) || !(tempo > 0)) {
+    return 0;
+  }
+  const atTap = phase - ((sampleAt - tapAt) * tempo) / 60000;
+  return ((atTap % quantum) + quantum) % quantum;
+}
+
+/** Link's bar position and beat with a bar offset applied (beat 1 moved). */
+export function applyBarOffset(
+  phase: number,
+  beat: number,
+  quantum: number,
+  offset: number,
+): { phase: number; beat: number } {
+  if (!(quantum > 0) || !offset) {
+    return { phase, beat };
+  }
+  return {
+    phase: (((phase - offset) % quantum) + quantum) % quantum,
+    beat: beat - offset,
+  };
+}

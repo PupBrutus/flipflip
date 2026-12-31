@@ -130,6 +130,12 @@ and beat of DJ software, Ableton Live and other Link apps. FlipFlip only follows
   laid out from the bar's downbeat, which Link lines up across all peers.
 * `Lead` - fires beat-synced changes this many milliseconds early (0-1000), to make up for delay further down the 
   video chain, such as a capture card or video mixer. Measure that delay, then enter it here.
+* `Set beat 1` - makes the moment you click beat 1 for FlipFlip's changes. Use it when the session's beat 1 isn't the 
+  music's (for example, a session leader that only sends tempo). Click on the music's beat 1; in the player, press `1` 
+  or use the toolbar button (shown while Link is on). Only FlipFlip's grid moves; the Link session and the other apps 
+  don't. The card shows how far beat 1 was moved, `Reset` goes back to the session's own beat 1, and the setting is 
+  cleared when Link is turned off or FlipFlip quits. If the session's tempo is slightly off the music's, beat 1 drifts 
+  again over time: set it again when it does.
 
 With Link off, BPM timing works exactly as before.
 

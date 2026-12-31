@@ -34,6 +34,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ForwardIcon from "@mui/icons-material/Forward";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
+import LooksOneIcon from "@mui/icons-material/LooksOne";
 import PauseIcon from "@mui/icons-material/Pause";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SystemUpdateAltIcon from "@mui/icons-material/SystemUpdateAlt";
@@ -60,6 +61,7 @@ import PanningCard from "../configGroups/PanningCard";
 import Audio from "../../../common/Audio";
 import SceneGrid from "../../../common/SceneGrid";
 import { assertDefined } from "../../data/utils";
+import { isLinkActive, setLinkBeat1Now } from "../../data/LinkClock";
 
 const drawerWidth = 340;
 
@@ -420,6 +422,22 @@ class PlayerBars extends React.Component<PlayerBarsProps, PlayerBarsState> {
             </Tooltip>
 
             <div className={classes.headerRight}>
+              {isLinkActive() && (
+                <Tooltip
+                  disableInteractive
+                  title="Set beat 1 now (key 1): Ableton Link changes count their bar from this moment"
+                >
+                  <IconButton
+                    edge="start"
+                    color="inherit"
+                    aria-label="Set beat 1"
+                    onClick={(e) => setLinkBeat1Now(e.timeStamp)}
+                    size="large"
+                  >
+                    <LooksOneIcon fontSize="large" />
+                  </IconButton>
+                </Tooltip>
+              )}
               <Tooltip disableInteractive title="Toggle Fullscreen">
                 <IconButton
                   edge="start"
@@ -1379,6 +1397,20 @@ class PlayerBars extends React.Component<PlayerBarsProps, PlayerBarsState> {
       case "Escape":
         e.preventDefault();
         this.navigateBack();
+        break;
+      case "1":
+        if (
+          focus != "input" &&
+          focus != "textarea" &&
+          !e.ctrlKey &&
+          !e.altKey &&
+          !e.metaKey &&
+          !e.repeat &&
+          isLinkActive()
+        ) {
+          e.preventDefault();
+          setLinkBeat1Now(e.timeStamp);
+        }
         break;
       case "c":
         if (e.ctrlKey) {

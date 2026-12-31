@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import {
+  Button,
   Collapse,
   FormControl,
   FormControlLabel,
@@ -22,6 +23,8 @@ import {
   getLinkState,
   linkPhaseAt,
   onLinkStateChange,
+  resetLinkBeat1,
+  setLinkBeat1Now,
 } from "../../data/LinkClock";
 
 const QUANTUMS = [1, 2, 3, 4, 5, 6, 7, 8, 12, 16];
@@ -167,6 +170,39 @@ export default class LinkCard extends React.Component<
                     inputProps={{ min: 0, max: 1000, step: 5, type: "number" }}
                   />
                 </Tooltip>
+              </Grid>
+              <Grid item xs={12}>
+                <Tooltip
+                  disableInteractive
+                  title="Make this moment beat 1 for FlipFlip's changes, for a session whose beat 1 isn't the music's. Click on the music's beat 1. Only FlipFlip moves; the Link session and other apps don't. In the player, press 1."
+                >
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    disabled={!link?.enabled}
+                    onClick={(e) => setLinkBeat1Now(e.timeStamp)}
+                    sx={{ mr: 1 }}
+                  >
+                    Set beat 1
+                  </Button>
+                </Tooltip>
+                <Button
+                  size="small"
+                  disabled={!link?.barOffset}
+                  onClick={() => resetLinkBeat1()}
+                >
+                  Reset
+                </Button>
+                {!!link?.barOffset && (
+                  <Typography
+                    variant="caption"
+                    color="textSecondary"
+                    component="span"
+                    sx={{ ml: 1 }}
+                  >
+                    {`moved ${link.barOffset.toFixed(2)} beats from Link's beat 1`}
+                  </Typography>
+                )}
               </Grid>
             </Grid>
           </Collapse>

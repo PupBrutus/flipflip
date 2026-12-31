@@ -2,6 +2,7 @@ import { BrowserWindow } from "electron";
 
 import { IPC } from "../common/const";
 import LinkState, { LinkOptions } from "../common/LinkState";
+import { applyBarOffset, barOffsetForTap } from "../common/linkGrid";
 
 type LinkNative = typeof import("flipflip-link-native");
 
@@ -27,6 +28,9 @@ let options: LinkOptions = { enabled: false, quantum: DEFAULT_QUANTUM };
 let timer: ReturnType<typeof setInterval> | undefined;
 let last: LinkState | undefined;
 let lastSentAt = 0;
+// "Set beat 1": beats to move FlipFlip's own bar grid by. Kept until reset or
+// until FlipFlip quits; the Link session itself is never changed.
+let barOffset = 0;
 
 function now(): number {
   return performance.timeOrigin + performance.now();
@@ -47,22 +51,48 @@ export function getLinkState(): LinkState {
       beat: 0,
       phase: 0,
       quantum: options.quantum,
+      barOffset: 0,
       playing: false,
       at: now(),
     };
   }
   const s = native.state(options.quantum);
+  const shifted = applyBarOffset(s.phase, s.beat, options.quantum, barOffset);
   return {
     available: true,
     enabled: s.enabled,
     peers: s.peers,
     tempo: s.tempo,
-    beat: s.beat,
-    phase: s.phase,
+    beat: shifted.beat,
+    phase: shifted.phase,
     quantum: options.quantum,
+    barOffset,
     playing: s.playing,
     at: now(),
   };
+}
+
+/**
+ * Make `tapAt` (epoch ms, the clock LinkState.at uses) beat 1 of FlipFlip's
+ * bar grid. A stopgap for a session whose beat 1 isn't the music's.
+ */
+export function setBeat1(tapAt: number) {
+  if (!native || !options.enabled) {
+    return;
+  }
+  const s = native.state(options.quantum);
+  if (!s.enabled || !(s.tempo > 0)) {
+    return;
+  }
+  const t = Number.isFinite(tapAt) ? tapAt : now();
+  barOffset = barOffsetForTap(s.phase, now(), s.tempo, t, options.quantum);
+  broadcast(getLinkState());
+}
+
+/** Back to the Link session's own beat 1. */
+export function resetBeat1() {
+  barOffset = 0;
+  broadcast(getLinkState());
 }
 
 function broadcast(state: LinkState) {
@@ -82,6 +112,7 @@ function poll() {
     last.enabled !== state.enabled ||
     last.peers !== state.peers ||
     last.quantum !== state.quantum ||
+    last.barOffset !== state.barOffset ||
     Math.abs(last.tempo - state.tempo) > 1e-6;
   if (changed || state.at - lastSentAt >= KEEPALIVE_MS) {
     broadcast(state);
@@ -94,6 +125,9 @@ export function configureLink(next: LinkOptions) {
     enabled: !!next?.enabled,
     quantum: clampQuantum(Number(next?.quantum)),
   };
+  if (!options.enabled) {
+    barOffset = 0;
+  }
   if (!native) {
     broadcast(getLinkState());
     return;

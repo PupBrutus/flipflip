@@ -16,9 +16,17 @@ export default interface LinkState {
   tempo: number;
   /** Beat on this peer's timeline at `at`. */
   beat: number;
-  /** Position inside the bar (0..quantum) at `at`. */
+  /**
+   * Position inside the bar (0..quantum) at `at`. Both `beat` and `phase`
+   * already include `barOffset`.
+   */
   phase: number;
   quantum: number;
+  /**
+   * Beats FlipFlip has moved its own beat 1 by ("Set beat 1"), 0..quantum.
+   * Only FlipFlip's grid moves; the Link session and other peers do not.
+   */
+  barOffset: number;
   playing: boolean;
   at: number;
 }

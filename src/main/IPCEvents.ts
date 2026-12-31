@@ -78,7 +78,12 @@ import ScenePickerInitResponse from "../common/ScenePickerInitResponse";
 import HydrusAuthResponse from "../common/HydrusAuthResponse";
 import OpenScriptResponse from "../common/OpenScriptResponse";
 import { processAllURLs } from "./scraper/Scrapers";
-import { configureLink, getLinkState } from "./LinkManager";
+import {
+  configureLink,
+  getLinkState,
+  resetBeat1,
+  setBeat1,
+} from "./LinkManager";
 
 const FULLSCREEN_RETRY_MS = 500;
 // Latest full-screen request per window, so a retry never undoes a newer one.
@@ -1423,6 +1428,8 @@ export function initializeIpcEvents() {
     configureLink(options),
   );
   ipcMain.handle(IPC.linkGetState, () => getLinkState());
+  ipcMain.on(IPC.linkSetBeat1, (_event, tapAt: number) => setBeat1(tapAt));
+  ipcMain.on(IPC.linkResetBeat1, () => resetBeat1());
 }
 
 export function releaseIpcEvents() {

@@ -63,6 +63,25 @@ export function setLinkLeadMs(ms: number) {
   leadMs = Number.isFinite(ms) ? Math.max(0, Math.min(1000, ms)) : 0;
 }
 
+/**
+ * "Set beat 1": make this moment beat 1 of FlipFlip's bar grid (for a session
+ * whose beat 1 isn't the music's). Only FlipFlip's grid moves.
+ */
+export function setLinkBeat1Now(eventTimeStamp?: number) {
+  // An input event's timeStamp is on the performance.now() clock: use it, so
+  // the tap counts from the click or key press, not from this handler.
+  const at =
+    eventTimeStamp != null && eventTimeStamp > 0
+      ? performance.timeOrigin + eventTimeStamp
+      : now();
+  window.ipc?.linkSetBeat1?.(at);
+}
+
+/** Undo "Set beat 1": follow the Link session's own beat 1 again. */
+export function resetLinkBeat1() {
+  window.ipc?.linkResetBeat1?.();
+}
+
 /** True when FlipFlip is in a Link session and should follow it. */
 export function isLinkActive(): boolean {
   return !!state && state.available && state.enabled && state.tempo > 0;

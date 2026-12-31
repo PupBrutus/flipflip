@@ -196,6 +196,9 @@ declare global {
       getSubtitles: (url: string) => Promise<ArrayBuffer | undefined>;
       linkConfigure: (options: LinkOptions) => void;
       linkGetState: () => Promise<LinkState>;
+      /** Make `tapAt` (epoch ms) beat 1 of FlipFlip's Link bar grid. */
+      linkSetBeat1: (tapAt: number) => void;
+      linkResetBeat1: () => void;
       onLinkState: (callback: (state: LinkState) => void) => () => void;
     };
   }

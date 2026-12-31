@@ -344,6 +344,8 @@ contextBridge.exposeInMainWorld("ipc", {
   linkConfigure: (options: LinkOptions) =>
     ipcRenderer.send(IPC.linkConfigure, options),
   linkGetState: () => ipcRenderer.invoke(IPC.linkGetState),
+  linkSetBeat1: (tapAt: number) => ipcRenderer.send(IPC.linkSetBeat1, tapAt),
+  linkResetBeat1: () => ipcRenderer.send(IPC.linkResetBeat1),
   onLinkState: (callback: (state: LinkState) => void) => {
     const listener = (_event: IpcRendererEvent, state: LinkState) =>
       callback(state);
