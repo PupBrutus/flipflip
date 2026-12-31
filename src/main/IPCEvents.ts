@@ -89,6 +89,8 @@ const FULLSCREEN_RETRY_MS = 500;
 // Latest full-screen request per window, so a retry never undoes a newer one.
 const fullScreenRequests = new WeakMap<BrowserWindow, number>();
 import { LinkOptions } from "../common/LinkState";
+import { configureFosfora, getFosforaStatus } from "./FosforaManager";
+import { FosforaOptions } from "../common/FosforaState";
 
 // Define functions
 function openExternal(url: string) {
@@ -1430,6 +1432,10 @@ export function initializeIpcEvents() {
   ipcMain.handle(IPC.linkGetState, () => getLinkState());
   ipcMain.on(IPC.linkSetBeat1, (_event, tapAt: number) => setBeat1(tapAt));
   ipcMain.on(IPC.linkResetBeat1, () => resetBeat1());
+  ipcMain.on(IPC.fosforaConfigure, (_event, options: FosforaOptions) =>
+    configureFosfora(options),
+  );
+  ipcMain.handle(IPC.fosforaGetStatus, () => getFosforaStatus());
 }
 
 export function releaseIpcEvents() {

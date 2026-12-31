@@ -66,7 +66,10 @@ test("unpacks a bundle and keeps its time tag", () => {
     msgs.map((m) => m.address),
     ["/fosfora/audio/rms", "/fosfora/audio/kick"],
   );
-  assert.ok(Math.abs(msgs[0].timeTag - at) < 0.01, `${msgs[0].timeTag} vs ${at}`);
+  assert.ok(
+    Math.abs(msgs[0].timeTag - at) < 0.01,
+    `${msgs[0].timeTag} vs ${at}`,
+  );
 });
 
 test("drops malformed packets instead of throwing", () => {
@@ -83,12 +86,22 @@ test("drops malformed packets instead of throwing", () => {
 test("reads the beat of the bar and the meter from Fosfora's bar fields", () => {
   // 4/4, third beat (index 2), 40 % through it.
   assert.deepEqual(
-    beatIndexInBar({ at: 0, beatPhase: 0.4, barPhase: (2 + 0.4) / 4, beatInBar: 2 / 4 }),
+    beatIndexInBar({
+      at: 0,
+      beatPhase: 0.4,
+      barPhase: (2 + 0.4) / 4,
+      beatInBar: 2 / 4,
+    }),
     { index: 2, meter: 4 },
   );
   // 3/4, second beat.
   assert.deepEqual(
-    beatIndexInBar({ at: 0, beatPhase: 0.7, barPhase: (1 + 0.7) / 3, beatInBar: 1 / 3 }),
+    beatIndexInBar({
+      at: 0,
+      beatPhase: 0.7,
+      barPhase: (1 + 0.7) / 3,
+      beatInBar: 1 / 3,
+    }),
     { index: 1, meter: 3 },
   );
   assert.equal(beatIndexInBar({ at: 0, beatPhase: 0.5 }), null);
@@ -97,11 +110,19 @@ test("reads the beat of the bar and the meter from Fosfora's bar fields", () => 
 // ---------- beat tracker on synthetic feeds ----------
 
 /** Ticks of a steady grid, with irregular frame gaps and arrival jitter. */
-function synth({ bpm, seconds, jitterMs = 0, phase0 = 0, meter = 4, seed = 1, from = 0 }) {
+function synth({
+  bpm,
+  seconds,
+  jitterMs = 0,
+  phase0 = 0,
+  meter = 4,
+  seed = 1,
+  from = 0,
+}) {
   let rnd = seed;
-  const rand = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+  const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
   const ticks = [];
-  for (let t = from; t < from + seconds * 1000; ) {
+  for (let t = from; t < from + seconds * 1000;) {
     const beats = phase0 + (t * bpm) / 60000;
     const idx = Math.floor(beats) % meter;
     const ph = beats - Math.floor(beats);
@@ -137,7 +158,8 @@ test("tracks a steady grid: tempo, phase and beat 1", () => {
 
 test("arrival jitter is averaged out", () => {
   const tr = new BeatTracker();
-  for (const t of synth({ bpm: 128, seconds: 10, jitterMs: 40, seed: 7 })) tr.push(t);
+  for (const t of synth({ bpm: 128, seconds: 10, jitterMs: 40, seed: 7 }))
+    tr.push(t);
   const fit = tr.fit();
   // Jitter only ever delays a sample: the median lands about half of it late.
   const now = 10000;
@@ -161,7 +183,8 @@ test("a jump in Fosfora's grid restarts the fit on the new phase", () => {
   const tr = new BeatTracker();
   for (const t of synth({ bpm: 120, seconds: 6 })) tr.push(t);
   // Fosfora re-anchors a third of a beat later.
-  for (const t of synth({ bpm: 120, seconds: 4, phase0: 0.33, from: 6000 })) tr.push(t);
+  for (const t of synth({ bpm: 120, seconds: 4, phase0: 0.33, from: 6000 }))
+    tr.push(t);
   const fit = tr.fit();
   const now = 10000;
   const want = 0.33 + (now * 120) / 60000;
@@ -190,7 +213,10 @@ test("the bar line moves only after Fosfora agrees for a while", () => {
 // ---------- the real feed ----------
 
 test("on a real 60 s Fosfora feed the next phase is predicted to ~±30 ms", () => {
-  const rows = readFileSync(new URL("./fixtures/fosfora-osc-60s.jsonl", import.meta.url), "utf8")
+  const rows = readFileSync(
+    new URL("./fixtures/fosfora-osc-60s.jsonl", import.meta.url),
+    "utf8",
+  )
     .trim()
     .split("\n")
     .map((l) => JSON.parse(l));
@@ -270,7 +296,10 @@ test("saved mappings are sanitized", () => {
     null,
     { id: "z", source: "kick", target: "blur", releaseMs: -5, curve: 0 },
   ]);
-  assert.deepEqual(out.map((m) => m.id), ["x", "z"]);
+  assert.deepEqual(
+    out.map((m) => m.id),
+    ["x", "z"],
+  );
   assert.equal(out[1].releaseMs, 0);
   assert.equal(out[1].curve, 1);
   assert.deepEqual(sanitizeMappings("nope"), []);

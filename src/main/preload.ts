@@ -6,6 +6,11 @@ import AuthResponse from "../common/AuthResponse";
 import LibrarySource from "../common/LibrarySource";
 import Audio from "../common/Audio";
 import LinkState, { LinkOptions } from "../common/LinkState";
+import {
+  FosforaFrame,
+  FosforaOptions,
+  FosforaStatus,
+} from "../common/FosforaState";
 
 contextBridge.exposeInMainWorld("ipc", {
   platform: () => process.platform,
@@ -351,5 +356,20 @@ contextBridge.exposeInMainWorld("ipc", {
       callback(state);
     ipcRenderer.on(IPC.linkState, listener);
     return () => ipcRenderer.off(IPC.linkState, listener);
+  },
+  fosforaConfigure: (options: FosforaOptions) =>
+    ipcRenderer.send(IPC.fosforaConfigure, options),
+  fosforaGetStatus: () => ipcRenderer.invoke(IPC.fosforaGetStatus),
+  onFosforaStatus: (callback: (status: FosforaStatus) => void) => {
+    const listener = (_event: IpcRendererEvent, status: FosforaStatus) =>
+      callback(status);
+    ipcRenderer.on(IPC.fosforaStatus, listener);
+    return () => ipcRenderer.off(IPC.fosforaStatus, listener);
+  },
+  onFosforaFrame: (callback: (frame: FosforaFrame) => void) => {
+    const listener = (_event: IpcRendererEvent, frame: FosforaFrame) =>
+      callback(frame);
+    ipcRenderer.on(IPC.fosforaFrame, listener);
+    return () => ipcRenderer.off(IPC.fosforaFrame, listener);
   },
 });

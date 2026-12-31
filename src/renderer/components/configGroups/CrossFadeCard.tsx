@@ -24,7 +24,7 @@ import { EA, SDT, TF } from "../../../common/const";
 import en from "../../../common/en";
 import { styled } from "@mui/material/styles";
 import { SceneBase } from "../../../common/SceneBase";
-import { isLinkActive } from "../../data/LinkClock";
+import { isBeatClockActive } from "../../data/BeatClock";
 import {
   BPM_MULTI_MARKS,
   BPM_MULTI_MAX,
@@ -101,7 +101,7 @@ class CrossFadeCard<T extends SceneBase> extends React.Component<
         playlists.length &&
         playlists[0].audios.length &&
         playlists[0].audios[0].bpm) ||
-      isLinkActive();
+      isBeatClockActive();
 
     return (
       <Grid

@@ -61,7 +61,7 @@ import PanningCard from "../configGroups/PanningCard";
 import Audio from "../../../common/Audio";
 import SceneGrid from "../../../common/SceneGrid";
 import { assertDefined } from "../../data/utils";
-import { isLinkActive, setLinkBeat1Now } from "../../data/LinkClock";
+import { isBeatClockActive, setBeat1Now } from "../../data/BeatClock";
 
 const drawerWidth = 340;
 
@@ -422,16 +422,16 @@ class PlayerBars extends React.Component<PlayerBarsProps, PlayerBarsState> {
             </Tooltip>
 
             <div className={classes.headerRight}>
-              {isLinkActive() && (
+              {isBeatClockActive() && (
                 <Tooltip
                   disableInteractive
-                  title="Set beat 1 now (key 1): Ableton Link changes count their bar from this moment"
+                  title="Set beat 1 now (key 1): beat-synced changes count their bar from this moment"
                 >
                   <IconButton
                     edge="start"
                     color="inherit"
                     aria-label="Set beat 1"
-                    onClick={(e) => setLinkBeat1Now(e.timeStamp)}
+                    onClick={(e) => setBeat1Now(e.timeStamp)}
                     size="large"
                   >
                     <LooksOneIcon fontSize="large" />
@@ -1406,10 +1406,10 @@ class PlayerBars extends React.Component<PlayerBarsProps, PlayerBarsState> {
           !e.altKey &&
           !e.metaKey &&
           !e.repeat &&
-          isLinkActive()
+          isBeatClockActive()
         ) {
           e.preventDefault();
-          setLinkBeat1Now(e.timeStamp);
+          setBeat1Now(e.timeStamp);
         }
         break;
       case "c":

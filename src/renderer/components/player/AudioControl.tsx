@@ -31,7 +31,7 @@ import { RP, TF } from "../../../common/const";
 import { proxyAudio } from "../../../common/utils";
 import Audio from "../../../common/Audio";
 import SoundTick from "./SoundTick";
-import { bpmDelay } from "../../data/LinkClock";
+import { bpmDelay } from "../../data/BeatClock";
 import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 const styles = (theme: Theme) =>

@@ -5,7 +5,7 @@ import { STF, TF } from "../../../common/const";
 import { getEaseFunction, getRandomNumber } from "../../data/utils";
 import Scene from "../../../common/Scene";
 import Audio from "../../../common/Audio";
-import { bpmDuration } from "../../data/LinkClock";
+import { bpmDuration } from "../../data/BeatClock";
 import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 interface SlideProps {

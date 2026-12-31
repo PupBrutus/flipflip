@@ -24,7 +24,7 @@ import Strobe from "./Strobe";
 import Audio from "../../../common/Audio";
 import GifInfo from "../../../common/GifInfo";
 import content from "./ContentLookup";
-import { bpmDelay } from "../../data/LinkClock";
+import { bpmDelay } from "../../data/BeatClock";
 import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 interface ImagePlayerProps {

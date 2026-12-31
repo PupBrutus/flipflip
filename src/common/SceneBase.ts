@@ -2,6 +2,7 @@ import Audio from "./Audio";
 import LibrarySource from "./LibrarySource";
 import Overlay from "./Overlay";
 import WeightGroup from "./WeightGroup";
+import { AudioMapping } from "./audioMapping";
 
 export interface SceneBase {
   sources: Array<LibrarySource>;
@@ -169,6 +170,9 @@ export interface SceneBase {
   generatorMax: number;
   overlayEnabled: boolean;
   overlays: Array<Overlay>;
+
+  /** Fosfora interlink: audio values mapped onto the picture. */
+  audioMappings: Array<AudioMapping>;
 
   strobe: boolean;
   strobePulse: boolean;

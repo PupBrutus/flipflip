@@ -14,6 +14,11 @@ import Album from "./renderer/data/piwigo/Album";
 import Tag from "./renderer/data/piwigo/Tag";
 import OpenScriptResponse from "./common/OpenScriptResponse";
 import LinkState, { LinkOptions } from "./common/LinkState";
+import {
+  FosforaFrame,
+  FosforaOptions,
+  FosforaStatus,
+} from "./common/FosforaState";
 
 declare global {
   interface Window {
@@ -200,6 +205,13 @@ declare global {
       linkSetBeat1: (tapAt: number) => void;
       linkResetBeat1: () => void;
       onLinkState: (callback: (state: LinkState) => void) => () => void;
+      /** Listen to Fosfora's OSC analysis (or stop). */
+      fosforaConfigure: (options: FosforaOptions) => void;
+      fosforaGetStatus: () => Promise<FosforaStatus>;
+      onFosforaStatus: (
+        callback: (status: FosforaStatus) => void,
+      ) => () => void;
+      onFosforaFrame: (callback: (frame: FosforaFrame) => void) => () => void;
     };
   }
 }

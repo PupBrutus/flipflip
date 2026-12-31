@@ -28,7 +28,7 @@ import Audio from "../../common/Audio";
 import WeightGroup from "../../common/WeightGroup";
 import Scene from "../../common/Scene";
 import Clip from "../../common/Clip";
-import { bpmDuration, isLinkActive } from "./LinkClock";
+import { bpmDuration, isBeatClockActive } from "./BeatClock";
 import { parseEffectBPMMulti } from "../../common/bpmMulti";
 
 export function flatten(array: Array<any>) {
@@ -142,7 +142,7 @@ export function getTimeout(
       timeout = c;
       break;
     case TF.bpm:
-      if (audio || isLinkActive()) {
+      if (audio || isBeatClockActive()) {
         timeout = bpmDuration(bpmMulti, audio?.bpm);
       }
 

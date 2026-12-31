@@ -1,4 +1,5 @@
 import { urlToPath } from "./utils";
+import { AudioMapping } from "./audioMapping";
 import {
   BT,
   EA,
@@ -150,6 +151,8 @@ export default class Scene implements SceneBase {
   slideAmp = 20;
   slidePer = 6;
   slideOv = 3;
+
+  audioMappings: Array<AudioMapping> = [];
 
   strobe = false;
   strobePulse = false;

@@ -29,6 +29,7 @@ import AudioAlert from "./AudioAlert";
 import CaptionProgramPlaylist from "./CaptionProgramPlaylist";
 import ChildCallbackHack from "./ChildCallbackHack";
 import GridPlayer from "./GridPlayer";
+import AudioModulation from "./AudioModulation";
 import ImageView from "./ImageView";
 import PictureGrid from "./PictureGrid";
 import PlayerBars from "./PlayerBars";
@@ -591,191 +592,201 @@ export default class Player extends React.Component<PlayerProps, PlayerState> {
             (this.props.scene.audioEnabled || this.state.persistAudio) && (
               <AudioAlert audio={this.state.currentAudio} />
             )}
-          {!this.props.scene.gridScene && !this.props.scene.audioScene && (
-            <SourceScraper
-              config={this.props.config}
-              scene={this.props.scene}
-              nextScene={nextScene}
-              currentAudio={this.state.currentAudio}
-              opacity={this.state.recentPictureGrid ? 0 : 1}
-              gridCoordinates={this.props.gridCoordinates}
-              gridView={this.props.gridView ?? false}
-              isPlaying={this.state.isPlaying}
-              hasStarted={this.state.hasStarted}
-              strobeLayer={
-                this.props.scene.strobe
-                  ? this.props.scene.strobeLayer
-                  : undefined
-              }
-              historyOffset={this.state.historyOffset}
-              advanceHack={
-                this.props.advanceHack
-                  ? this.props.advanceHack
-                  : this.state.imagePlayerAdvanceHacks[0][0]
-              }
-              deleteHack={this.state.imagePlayerDeleteHack}
-              setHistoryOffset={this.setHistoryOffset}
-              setHistoryPaths={this.setHistoryPaths}
-              finishedLoading={this.setMainLoaded}
-              firstImageLoaded={this.setMainCanStart}
-              setProgress={this.setProgress}
-              setSceneCopy={this.props.setSceneCopy}
-              setVideo={
-                this.props.setVideo ? this.props.setVideo : this.setMainVideo
-              }
-              setCount={this.props.setCount}
-              cache={this.props.cache}
-              onEndScene={this.props.goBack}
-              setTimeToNextFrame={this.setTimeToNextFrame}
-              systemMessage={this.props.systemMessage}
-              playNextScene={this.props.nextScene}
-            />
-          )}
+          <AudioModulation mappings={this.props.scene.audioMappings}>
+            {!this.props.scene.gridScene && !this.props.scene.audioScene && (
+              <SourceScraper
+                config={this.props.config}
+                scene={this.props.scene}
+                nextScene={nextScene}
+                currentAudio={this.state.currentAudio}
+                opacity={this.state.recentPictureGrid ? 0 : 1}
+                gridCoordinates={this.props.gridCoordinates}
+                gridView={this.props.gridView ?? false}
+                isPlaying={this.state.isPlaying}
+                hasStarted={this.state.hasStarted}
+                strobeLayer={
+                  this.props.scene.strobe
+                    ? this.props.scene.strobeLayer
+                    : undefined
+                }
+                historyOffset={this.state.historyOffset}
+                advanceHack={
+                  this.props.advanceHack
+                    ? this.props.advanceHack
+                    : this.state.imagePlayerAdvanceHacks[0][0]
+                }
+                deleteHack={this.state.imagePlayerDeleteHack}
+                setHistoryOffset={this.setHistoryOffset}
+                setHistoryPaths={this.setHistoryPaths}
+                finishedLoading={this.setMainLoaded}
+                firstImageLoaded={this.setMainCanStart}
+                setProgress={this.setProgress}
+                setSceneCopy={this.props.setSceneCopy}
+                setVideo={
+                  this.props.setVideo ? this.props.setVideo : this.setMainVideo
+                }
+                setCount={this.props.setCount}
+                cache={this.props.cache}
+                onEndScene={this.props.goBack}
+                setTimeToNextFrame={this.setTimeToNextFrame}
+                systemMessage={this.props.systemMessage}
+                playNextScene={this.props.nextScene}
+              />
+            )}
 
-          {!this.state.recentPictureGrid &&
-            !this.props.scene.audioScene &&
-            this.props.scene.overlayEnabled &&
-            this.props.scene.overlays.length > 0 &&
-            !this.state.isEmpty &&
-            this.props.scene.overlays.map((overlay, index) => {
-              let showProgress =
-                this.state.isMainLoaded && !this.state.hasStarted;
-              if (showProgress) {
-                for (let x = 0; x < index; x++) {
-                  if (!this.state.areOverlaysLoaded[x]) {
-                    showProgress = false;
-                    break;
+            {!this.state.recentPictureGrid &&
+              !this.props.scene.audioScene &&
+              this.props.scene.overlayEnabled &&
+              this.props.scene.overlays.length > 0 &&
+              !this.state.isEmpty &&
+              this.props.scene.overlays.map((overlay, index) => {
+                let showProgress =
+                  this.state.isMainLoaded && !this.state.hasStarted;
+                if (showProgress) {
+                  for (let x = 0; x < index; x++) {
+                    if (!this.state.areOverlaysLoaded[x]) {
+                      showProgress = false;
+                      break;
+                    }
                   }
                 }
-              }
-              let overlayScene = null;
-              let overlayGrid = null;
-              if (overlay.sceneID.toString().startsWith("999")) {
-                overlayGrid = this.getSceneGrid(
-                  overlay.sceneID.toString().replace("999", ""),
-                );
-              } else {
-                overlayScene = this.getScene(overlay.sceneID);
-              }
-              if (overlayScene) {
-                const advanceHacks = this.state.imagePlayerAdvanceHacks;
-                let changed = false;
-                while (advanceHacks.length <= index + 1) {
-                  advanceHacks.push([new ChildCallbackHack()]);
-                  changed = true;
-                }
-                if (changed) {
-                  window.setTimeout(
-                    () =>
-                      this.setState({ imagePlayerAdvanceHacks: advanceHacks }),
-                    200,
+                let overlayScene = null;
+                let overlayGrid = null;
+                if (overlay.sceneID.toString().startsWith("999")) {
+                  overlayGrid = this.getSceneGrid(
+                    overlay.sceneID.toString().replace("999", ""),
                   );
+                } else {
+                  overlayScene = this.getScene(overlay.sceneID);
                 }
+                if (overlayScene) {
+                  const advanceHacks = this.state.imagePlayerAdvanceHacks;
+                  let changed = false;
+                  while (advanceHacks.length <= index + 1) {
+                    advanceHacks.push([new ChildCallbackHack()]);
+                    changed = true;
+                  }
+                  if (changed) {
+                    window.setTimeout(
+                      () =>
+                        this.setState({
+                          imagePlayerAdvanceHacks: advanceHacks,
+                        }),
+                      200,
+                    );
+                  }
 
-                const overlayScene = this.getScene(overlay.sceneID);
-                assertDefined(
-                  overlayScene,
-                  `Player requires overlay scene (id: ${overlay.sceneID}) to exist.`,
-                );
-                return (
-                  <SourceScraper
-                    key={overlay.id}
-                    config={this.props.config}
-                    scene={overlayScene}
-                    currentAudio={this.state.currentAudio}
-                    opacity={overlay.opacity / 100}
-                    gridView={this.props.gridView ?? false}
-                    isOverlay
-                    isPlaying={this.state.isPlaying && !this.state.isEmpty}
-                    hasStarted={this.state.hasStarted}
-                    historyOffset={0}
-                    advanceHack={
-                      this.state.imagePlayerAdvanceHacks[index + 1][0]
-                    }
-                    setHistoryOffset={this.nop}
-                    setHistoryPaths={this.nop}
-                    finishedLoading={() => this.setOverlayLoaded(index)}
-                    firstImageLoaded={this.nop}
-                    setProgress={showProgress ? this.setProgress : this.nop}
-                    setVideo={
-                      this.props.setVideo && !this.props.gridView
-                        ? this.props.setVideo
-                        : (video) => this.setOverlayVideo(index, video)
-                    }
-                    setCount={this.props.setCount}
-                    cache={this.props.cache}
-                    systemMessage={this.props.systemMessage}
-                  />
-                );
-              } else if (overlayGrid && !this.props.gridView) {
-                const gridSize =
-                  overlayGrid.grid[0].length * overlayGrid.grid.length;
-                const advanceHacks = this.state.imagePlayerAdvanceHacks;
-                let changed = false;
-                while (advanceHacks.length <= index + 1) {
-                  advanceHacks.push([new ChildCallbackHack()]);
-                  changed = true;
-                }
-                if (advanceHacks[index + 1].length != gridSize) {
-                  advanceHacks[index + 1] = Array.from(
-                    { length: gridSize },
-                    () => new ChildCallbackHack(),
+                  const overlayScene = this.getScene(overlay.sceneID);
+                  assertDefined(
+                    overlayScene,
+                    `Player requires overlay scene (id: ${overlay.sceneID}) to exist.`,
                   );
-                  window.setTimeout(
-                    () =>
-                      this.setState({ imagePlayerAdvanceHacks: advanceHacks }),
-                    200,
-                  );
-                } else if (changed) {
-                  window.setTimeout(
-                    () =>
-                      this.setState({ imagePlayerAdvanceHacks: advanceHacks }),
-                    200,
-                  );
-                }
-                return (
-                  <div
-                    key={overlay.id}
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      opacity: overlay.opacity / 100,
-                    }}
-                  >
-                    <GridPlayer
-                      advanceHacks={
-                        this.state.imagePlayerAdvanceHacks[index + 1]
-                      }
+                  return (
+                    <SourceScraper
+                      key={overlay.id}
                       config={this.props.config}
-                      scene={overlayGrid}
+                      scene={overlayScene}
+                      currentAudio={this.state.currentAudio}
+                      opacity={overlay.opacity / 100}
+                      gridView={this.props.gridView ?? false}
+                      isOverlay
+                      isPlaying={this.state.isPlaying && !this.state.isEmpty}
                       hasStarted={this.state.hasStarted}
-                      allScenes={this.props.scenes}
-                      sceneGrids={this.props.sceneGrids}
-                      theme={this.props.theme}
-                      cache={this.props.cache}
-                      finishedLoading={() => this.setOverlayLoaded(index)}
-                      getTags={this.props.getTags}
-                      goBack={this.props.goBack}
-                      onGenerate={this.props.onGenerate}
-                      setCount={this.props.setCount}
-                      setProgress={showProgress ? this.setProgress : undefined}
-                      setVideo={(i, video) =>
-                        this.setGridOverlayVideo(index, i, video)
+                      historyOffset={0}
+                      advanceHack={
+                        this.state.imagePlayerAdvanceHacks[index + 1][0]
                       }
+                      setHistoryOffset={this.nop}
+                      setHistoryPaths={this.nop}
+                      finishedLoading={() => this.setOverlayLoaded(index)}
+                      firstImageLoaded={this.nop}
+                      setProgress={showProgress ? this.setProgress : this.nop}
+                      setVideo={
+                        this.props.setVideo && !this.props.gridView
+                          ? this.props.setVideo
+                          : (video) => this.setOverlayVideo(index, video)
+                      }
+                      setCount={this.props.setCount}
+                      cache={this.props.cache}
                       systemMessage={this.props.systemMessage}
                     />
-                  </div>
-                );
-              } else {
-                if (!this.state.areOverlaysLoaded[index]) {
-                  window.setTimeout(() => this.setOverlayLoaded(index), 200);
+                  );
+                } else if (overlayGrid && !this.props.gridView) {
+                  const gridSize =
+                    overlayGrid.grid[0].length * overlayGrid.grid.length;
+                  const advanceHacks = this.state.imagePlayerAdvanceHacks;
+                  let changed = false;
+                  while (advanceHacks.length <= index + 1) {
+                    advanceHacks.push([new ChildCallbackHack()]);
+                    changed = true;
+                  }
+                  if (advanceHacks[index + 1].length != gridSize) {
+                    advanceHacks[index + 1] = Array.from(
+                      { length: gridSize },
+                      () => new ChildCallbackHack(),
+                    );
+                    window.setTimeout(
+                      () =>
+                        this.setState({
+                          imagePlayerAdvanceHacks: advanceHacks,
+                        }),
+                      200,
+                    );
+                  } else if (changed) {
+                    window.setTimeout(
+                      () =>
+                        this.setState({
+                          imagePlayerAdvanceHacks: advanceHacks,
+                        }),
+                      200,
+                    );
+                  }
+                  return (
+                    <div
+                      key={overlay.id}
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        opacity: overlay.opacity / 100,
+                      }}
+                    >
+                      <GridPlayer
+                        advanceHacks={
+                          this.state.imagePlayerAdvanceHacks[index + 1]
+                        }
+                        config={this.props.config}
+                        scene={overlayGrid}
+                        hasStarted={this.state.hasStarted}
+                        allScenes={this.props.scenes}
+                        sceneGrids={this.props.sceneGrids}
+                        theme={this.props.theme}
+                        cache={this.props.cache}
+                        finishedLoading={() => this.setOverlayLoaded(index)}
+                        getTags={this.props.getTags}
+                        goBack={this.props.goBack}
+                        onGenerate={this.props.onGenerate}
+                        setCount={this.props.setCount}
+                        setProgress={
+                          showProgress ? this.setProgress : undefined
+                        }
+                        setVideo={(i, video) =>
+                          this.setGridOverlayVideo(index, i, video)
+                        }
+                        systemMessage={this.props.systemMessage}
+                      />
+                    </div>
+                  );
+                } else {
+                  if (!this.state.areOverlaysLoaded[index]) {
+                    window.setTimeout(() => this.setOverlayLoaded(index), 200);
+                  }
+                  return <div key={overlay.id} />;
                 }
-                return <div key={overlay.id} />;
-              }
-            })}
+              })}
+          </AudioModulation>
         </div>
 
         {showCaptionProgram &&

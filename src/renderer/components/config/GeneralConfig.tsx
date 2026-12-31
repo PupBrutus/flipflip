@@ -20,6 +20,7 @@ import APICard from "../configGroups/APICard";
 import ThemeCard from "../configGroups/ThemeCard";
 import WatermarkCard from "../configGroups/WatermarkCard";
 import LinkCard from "../configGroups/LinkCard";
+import FosforaCard from "../configGroups/FosforaCard";
 import Masonry from "@mui/lab/Masonry";
 
 interface GeneralConfigProps {
@@ -102,6 +103,15 @@ export default class GeneralConfig extends React.Component<GeneralConfigProps> {
             <Card>
               <CardContent>
                 <LinkCard
+                  settings={this.props.config.generalSettings}
+                  onUpdateSettings={this.props.onUpdateGeneralSettings}
+                />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent>
+                <FosforaCard
                   settings={this.props.config.generalSettings}
                   onUpdateSettings={this.props.onUpdateGeneralSettings}
                 />

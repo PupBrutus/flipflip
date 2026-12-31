@@ -8,6 +8,7 @@ import StrobeCard from "../configGroups/StrobeCard";
 import ZoomMoveCard from "../configGroups/ZoomMoveCard";
 import FadeIOCard from "../configGroups/FadeIOCard";
 import PanningCard from "../configGroups/PanningCard";
+import AudioMappingsCard from "../configGroups/AudioMappingsCard";
 import { SceneBase } from "../../../common/SceneBase";
 
 interface SceneEffectsProps<T extends SceneBase> {
@@ -125,6 +126,17 @@ class SceneEffects<T extends SceneBase> extends React.Component<
                 scene={this.props.scene}
                 easingControls={this.props.easingControls}
                 tutorial={this.props.tutorial}
+                onUpdateScene={this.props.onUpdateScene}
+              />
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12} lg={8}>
+          <Card>
+            <CardContent>
+              <AudioMappingsCard
+                scene={this.props.scene}
                 onUpdateScene={this.props.onUpdateScene}
               />
             </CardContent>

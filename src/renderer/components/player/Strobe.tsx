@@ -9,7 +9,7 @@ import {
 import { SC, SL, TF } from "../../../common/const";
 import Scene from "../../../common/Scene";
 import Audio from "../../../common/Audio";
-import { bpmDelay, bpmDuration } from "../../data/LinkClock";
+import { bpmDelay, bpmDuration } from "../../data/BeatClock";
 import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 interface StrobeProps {

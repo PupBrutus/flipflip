@@ -140,12 +140,20 @@ function decodeInto(view: DataView, out: OscMessage[], depth: number) {
 /** Decode one UDP datagram into its OSC messages (none if malformed). */
 export function decodeOsc(data: Uint8Array): OscMessage[] {
   const out: OscMessage[] = [];
-  decodeInto(new DataView(data.buffer, data.byteOffset, data.byteLength), out, 0);
+  decodeInto(
+    new DataView(data.buffer, data.byteOffset, data.byteLength),
+    out,
+    0,
+  );
   return out;
 }
 
 /** Encode a message of float/int/string args (used by tests and the fake sender). */
-export function encodeOsc(address: string, args: Array<number | string>, types?: string): Uint8Array {
+export function encodeOsc(
+  address: string,
+  args: Array<number | string>,
+  types?: string,
+): Uint8Array {
   const parts: number[] = [];
   const pushString = (s: string) => {
     for (let i = 0; i < s.length; i++) parts.push(s.charCodeAt(i) & 0xff);

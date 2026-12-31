@@ -25,7 +25,7 @@ import ColorPicker from "../config/ColorPicker";
 import ColorSetPicker from "../config/ColorSetPicker";
 import { SceneBase } from "../../../common/SceneBase";
 import { styled } from "@mui/material/styles";
-import { isLinkActive } from "../../data/LinkClock";
+import { isBeatClockActive } from "../../data/BeatClock";
 import {
   BPM_MULTI_MARKS,
   BPM_MULTI_MAX,
@@ -147,7 +147,7 @@ class StrobeCard<T extends SceneBase> extends React.Component<
         playlists.length &&
         playlists[0].audios.length &&
         playlists[0].audios[0].bpm) ||
-      isLinkActive();
+      isBeatClockActive();
     return (
       <Grid container spacing={2} alignItems="center">
         <Grid item xs={12}>

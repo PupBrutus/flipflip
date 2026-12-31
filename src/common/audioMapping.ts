@@ -76,17 +76,105 @@ export interface AudioTargetInfo {
 }
 
 export const AUDIO_TARGETS: Record<string, AudioTargetInfo> = {
-  zoom: { label: "Zoom", unit: "×", combine: "multiply", identity: 1, defaultMin: 1, defaultMax: 1.08, limits: [0.1, 4] },
-  rotate: { label: "Rotate", unit: "°", combine: "add", identity: 0, defaultMin: 0, defaultMax: 5, limits: [-180, 180] },
-  shiftX: { label: "Shift left/right", unit: "%", combine: "add", identity: 0, defaultMin: 0, defaultMax: 3, limits: [-50, 50] },
-  shiftY: { label: "Shift up/down", unit: "%", combine: "add", identity: 0, defaultMin: 0, defaultMax: 3, limits: [-50, 50] },
-  brightness: { label: "Brightness", unit: "×", combine: "multiply", identity: 1, defaultMin: 1, defaultMax: 1.6, limits: [0, 5] },
-  contrast: { label: "Contrast", unit: "×", combine: "multiply", identity: 1, defaultMin: 1, defaultMax: 1.4, limits: [0, 5] },
-  saturate: { label: "Saturation", unit: "×", combine: "multiply", identity: 1, defaultMin: 1, defaultMax: 2, limits: [0, 10] },
-  hue: { label: "Hue shift", unit: "°", combine: "add", identity: 0, defaultMin: 0, defaultMax: 90, limits: [-360, 360] },
-  blur: { label: "Blur", unit: "px", combine: "max", identity: 0, defaultMin: 0, defaultMax: 6, limits: [0, 50] },
-  invert: { label: "Invert", unit: "", combine: "max", identity: 0, defaultMin: 0, defaultMax: 1, limits: [0, 1] },
-  opacity: { label: "Opacity", unit: "×", combine: "multiply", identity: 1, defaultMin: 1, defaultMax: 0.4, limits: [0, 1] },
+  zoom: {
+    label: "Zoom",
+    unit: "×",
+    combine: "multiply",
+    identity: 1,
+    defaultMin: 1,
+    defaultMax: 1.08,
+    limits: [0.1, 4],
+  },
+  rotate: {
+    label: "Rotate",
+    unit: "°",
+    combine: "add",
+    identity: 0,
+    defaultMin: 0,
+    defaultMax: 5,
+    limits: [-180, 180],
+  },
+  shiftX: {
+    label: "Shift left/right",
+    unit: "%",
+    combine: "add",
+    identity: 0,
+    defaultMin: 0,
+    defaultMax: 3,
+    limits: [-50, 50],
+  },
+  shiftY: {
+    label: "Shift up/down",
+    unit: "%",
+    combine: "add",
+    identity: 0,
+    defaultMin: 0,
+    defaultMax: 3,
+    limits: [-50, 50],
+  },
+  brightness: {
+    label: "Brightness",
+    unit: "×",
+    combine: "multiply",
+    identity: 1,
+    defaultMin: 1,
+    defaultMax: 1.6,
+    limits: [0, 5],
+  },
+  contrast: {
+    label: "Contrast",
+    unit: "×",
+    combine: "multiply",
+    identity: 1,
+    defaultMin: 1,
+    defaultMax: 1.4,
+    limits: [0, 5],
+  },
+  saturate: {
+    label: "Saturation",
+    unit: "×",
+    combine: "multiply",
+    identity: 1,
+    defaultMin: 1,
+    defaultMax: 2,
+    limits: [0, 10],
+  },
+  hue: {
+    label: "Hue shift",
+    unit: "°",
+    combine: "add",
+    identity: 0,
+    defaultMin: 0,
+    defaultMax: 90,
+    limits: [-360, 360],
+  },
+  blur: {
+    label: "Blur",
+    unit: "px",
+    combine: "max",
+    identity: 0,
+    defaultMin: 0,
+    defaultMax: 6,
+    limits: [0, 50],
+  },
+  invert: {
+    label: "Invert",
+    unit: "",
+    combine: "max",
+    identity: 0,
+    defaultMin: 0,
+    defaultMax: 1,
+    limits: [0, 1],
+  },
+  opacity: {
+    label: "Opacity",
+    unit: "×",
+    combine: "multiply",
+    identity: 1,
+    defaultMin: 1,
+    defaultMax: 0.4,
+    limits: [0, 1],
+  },
 };
 
 /** The look of the player for one frame, built from the targets. */
@@ -108,7 +196,10 @@ export function newAudioMapping(id: string): AudioMapping {
 }
 
 /** A source's raw OSC value mapped onto 0..1. */
-export function normalizeSource(source: string, raw: number | undefined): number {
+export function normalizeSource(
+  source: string,
+  raw: number | undefined,
+): number {
   const info = AUDIO_SOURCES[source];
   if (raw == null || !Number.isFinite(raw) || !info) return 0;
   const [lo, hi] = info.range ?? [0, 1];

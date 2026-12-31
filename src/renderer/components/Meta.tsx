@@ -21,6 +21,11 @@ import {
 import { SP } from "../../common/const";
 import * as actions from "../data/actions";
 import { initLinkClock, setLinkLeadMs } from "../data/LinkClock";
+import {
+  initFosforaClock,
+  resetFosforaClock,
+  setFosforaClockOptions,
+} from "../data/FosforaClock";
 import ErrorBoundary from "./ErrorBoundary";
 import ScenePicker from "./ScenePicker";
 import ConfigForm from "./config/ConfigForm";
@@ -93,6 +98,7 @@ export default class Meta extends React.Component<unknown, AppStorageState> {
 
     this._removeOnStartScene = window.ipc.onStartScene(this.startScene);
     initLinkClock();
+    initFosforaClock();
 
     // Disable react-sound's verbose console output
     (window as any).soundManager.setup({ debugMode: false });
@@ -145,12 +151,50 @@ export default class Meta extends React.Component<unknown, AppStorageState> {
     }
   }
 
+  applyFosforaSettings(prevState: AppStorageState) {
+    const next = this.state?.config?.generalSettings;
+    if (next == null) {
+      return;
+    }
+    const prev = prevState?.config?.generalSettings;
+    if (
+      prev == null ||
+      prev.fosforaEnabled !== next.fosforaEnabled ||
+      prev.fosforaPort !== next.fosforaPort ||
+      prev.fosforaAllowFrom !== next.fosforaAllowFrom
+    ) {
+      if (prev != null && prev.fosforaEnabled && !next.fosforaEnabled) {
+        resetFosforaClock();
+      }
+      window.ipc.fosforaConfigure({
+        enabled: !!next.fosforaEnabled,
+        port: Number(next.fosforaPort ?? 9101),
+        allowFrom: next.fosforaAllowFrom ?? "",
+      });
+    }
+    if (
+      prev == null ||
+      prev.fosforaClock !== next.fosforaClock ||
+      prev.fosforaLeadMs !== next.fosforaLeadMs ||
+      prev.fosforaQuantum !== next.fosforaQuantum ||
+      prev.fosforaFollowBar !== next.fosforaFollowBar
+    ) {
+      setFosforaClockOptions({
+        clock: !!next.fosforaClock,
+        leadMs: Number(next.fosforaLeadMs ?? 0),
+        quantum: Number(next.fosforaQuantum ?? 4),
+        followBar: next.fosforaFollowBar !== false,
+      });
+    }
+  }
+
   createBackup = () => {
     actions.createBackup(this.state);
   };
 
   componentDidUpdate(prevProps: unknown, prevState: AppStorageState) {
     this.applyLinkSettings(prevState);
+    this.applyFosforaSettings(prevState);
     if (
       prevState?.version !== this.state?.version ||
       prevState?.config !== this.state?.config ||

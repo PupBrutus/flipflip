@@ -24,7 +24,7 @@ import en from "../../../common/en";
 import Audio from "../../../common/Audio";
 import { SceneBase } from "../../../common/SceneBase";
 import { styled } from "@mui/material/styles";
-import { isLinkActive } from "../../data/LinkClock";
+import { isBeatClockActive } from "../../data/BeatClock";
 import {
   BPM_MULTI_MARKS,
   BPM_MULTI_MAX,
@@ -161,7 +161,7 @@ class PanningCard<T extends SceneBase> extends React.Component<
         playlists.length &&
         playlists[0].audios.length &&
         playlists[0].audios[0].bpm) ||
-      isLinkActive();
+      isBeatClockActive();
     return (
       <Grid
         container

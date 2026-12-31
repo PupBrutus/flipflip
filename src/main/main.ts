@@ -3,6 +3,7 @@ import path from "node:path";
 import { app, protocol, net, Menu, session } from "electron";
 import { initializeIpcEvents, releaseIpcEvents } from "./IPCEvents";
 import { releaseLink } from "./LinkManager";
+import { releaseFosfora } from "./FosforaManager";
 import { fetchHydrusFit } from "./hydrusFit";
 import { isHydrusFitURL } from "../common/hydrusRender";
 import { createMainMenu, createMenuTemplate } from "./MainMenu";
@@ -168,6 +169,7 @@ app.on("ready", () => {
 app.on("window-all-closed", () => {
   releaseIpcEvents();
   releaseLink();
+  releaseFosfora();
   app.quit();
 });
 

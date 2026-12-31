@@ -307,6 +307,10 @@ const IPC = {
   linkState: "ipc.linkState",
   linkSetBeat1: "ipc.linkSetBeat1",
   linkResetBeat1: "ipc.linkResetBeat1",
+  fosforaConfigure: "ipc.fosforaConfigure",
+  fosforaGetStatus: "ipc.fosforaGetStatus",
+  fosforaStatus: "ipc.fosforaStatus",
+  fosforaFrame: "ipc.fosforaFrame",
 };
 
 const MO = {

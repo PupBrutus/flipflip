@@ -27,6 +27,7 @@ import {
 import Overlay from "./Overlay";
 import LibrarySource from "./LibrarySource";
 import Audio from "./Audio";
+import { AudioMapping } from "./audioMapping";
 import { SceneBase } from "./SceneBase";
 
 interface SceneSettingsI extends SceneBase {
@@ -117,6 +118,14 @@ interface GeneralSettingsI {
   linkEnabled: boolean;
   linkQuantum: number;
   linkLeadMs: number;
+
+  fosforaEnabled: boolean;
+  fosforaPort: number;
+  fosforaAllowFrom: string;
+  fosforaClock: boolean;
+  fosforaLeadMs: number;
+  fosforaQuantum: number;
+  fosforaFollowBar: boolean;
 }
 
 export class SceneSettings implements SceneSettingsI {
@@ -297,6 +306,8 @@ export class SceneSettings implements SceneSettingsI {
   persistText = false;
   nextSceneRandoms: Array<number> = [];
 
+  audioMappings: Array<AudioMapping> = [];
+
   strobe = false;
   strobePulse = false;
   strobeLayer = SL.top;
@@ -432,6 +443,21 @@ export class GeneralSettings implements GeneralSettingsI {
   // Fire beat-synced changes this many ms early, to cover output latency
   // (e.g. a capture card and a video mixer downstream).
   linkLeadMs = 0;
+
+  // Fosfora interlink: listen to Fosfora's OSC audio analysis (UDP). Off by
+  // default; nothing is sent back to Fosfora.
+  fosforaEnabled = false;
+  fosforaPort = 9101;
+  // Only accept packets from this address ("" = any sender).
+  fosforaAllowFrom = "";
+  // Use Fosfora's beat (the music it hears) for BPM timing, ahead of Link.
+  fosforaClock = false;
+  // Fire beat-synced changes this many ms early (e.g. FlipFlip's picture
+  // reaching Fosfora through a capture card).
+  fosforaLeadMs = 0;
+  fosforaQuantum = 4;
+  // Take beat 1 from Fosfora's downbeat detection (else from "Set beat 1").
+  fosforaFollowBar = true;
 }
 
 export class Tutorials {

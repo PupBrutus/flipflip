@@ -205,7 +205,8 @@ export class BeatTracker {
     // The meter and anchor most votes agree on. Anchors that differ by a
     // multiple of the meter are the same bar line.
     const meters = new Map<number, number>();
-    for (const v of this.votes) meters.set(v.meter, (meters.get(v.meter) ?? 0) + 1);
+    for (const v of this.votes)
+      meters.set(v.meter, (meters.get(v.meter) ?? 0) + 1);
     let meter = 4;
     let best = -1;
     for (const [m, n] of meters) {
@@ -289,10 +290,7 @@ export class BeatTracker {
   }
 }
 
-function fitLine(
-  s: Sample[],
-  ref: number,
-): { a: number; b: number } | null {
+function fitLine(s: Sample[], ref: number): { a: number; b: number } | null {
   let n = 0;
   let sx = 0;
   let sy = 0;
