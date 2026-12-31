@@ -727,11 +727,16 @@ export function getEffects(scene: Scene) {
     // Add future items here
   ];
 
-  return Buffer.from(effects.join(",")).toString("base64").slice(0, -1);
+  // Strip only the padding; the old .slice(0, -1) cut real data whenever the
+  // payload needed none.
+  return Buffer.from(effects.join(",")).toString("base64").replace(/=+$/, "");
 }
 
 export function applyEffects(scene: Scene, base64String: string) {
-  base64String += "=";
+  // Restore the padding: old strings lost one "=" (or one data character,
+  // which can't be recovered), new ones lose all of it.
+  base64String = base64String.replace(/=+$/, "");
+  base64String += "=".repeat((4 - (base64String.length % 4)) % 4);
   const effectsString = atob(base64String);
   const effects = effectsString.split(",");
 
