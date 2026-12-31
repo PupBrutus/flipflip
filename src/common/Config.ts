@@ -2,6 +2,7 @@ import {
   BPM_MULTI_DEFAULT,
   BPM_MULTI_FORMAT,
   migrateBPMMultis,
+  normalizeOldestSceneBPMMultis,
   SCENE_BPM_MULTI_KEYS,
 } from "./bpmMulti";
 import {
@@ -464,6 +465,10 @@ export default class Config {
     // Convert old x10 BPM multipliers before missing keys (and the format
     // marker) are filled in from the defaults below.
     if (init?.defaultScene != null) {
+      normalizeOldestSceneBPMMultis(
+        this.defaultScene as Record<string, unknown>,
+        init.defaultScene as Record<string, unknown>,
+      );
       migrateBPMMultis(
         this.defaultScene as Record<string, unknown>,
         init.defaultScene as Record<string, unknown>,

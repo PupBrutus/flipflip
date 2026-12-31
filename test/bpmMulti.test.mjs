@@ -7,7 +7,10 @@ import {
   bpmMultiFactor,
   bpmMultiLabel,
   legacyBPMMultiToExponent,
+  AUDIO_BPM_MULTI_KEYS,
   migrateBPMMultis,
+  normalizeOldAudioBPMMultis,
+  normalizeOldestSceneBPMMultis,
   parseEffectBPMMulti,
   SCENE_BPM_MULTI_KEYS,
 } from "../src/common/bpmMulti.ts";
@@ -98,4 +101,38 @@ test("the video part multiplier is a scene BPM multiplier and is migrated", () =
   migrateBPMMultis(scene, { timingBPMMulti: 10 }, SCENE_BPM_MULTI_KEYS);
   assert.equal(scene.videoBPMMulti, -2);
   assert.equal(bpmMultiLabel(scene.videoBPMMulti), "1/4x");
+});
+
+test("oldest scene encoding only touches keys present in the old data", () => {
+  // A partial legacy scene: timingBPMMulti missing, so the fork default (0 =
+  // 1x) must stay 0 and not become 2 (4x).
+  const source = { fadeBPMMulti: 0 };
+  const scene = { timingBPMMulti: 0, fadeBPMMulti: 0 };
+  normalizeOldestSceneBPMMultis(scene, source);
+  migrateBPMMultis(scene, source, SCENE_BPM_MULTI_KEYS);
+  assert.equal(scene.timingBPMMulti, 0);
+  // Present and <= 0: upstream's -(v - 2) step, then x10 -> exponent.
+  assert.equal(scene.fadeBPMMulti, legacyBPMMultiToExponent(2));
+  // Current data is never touched (exponents can be negative).
+  const current = { timingBPMMulti: -3 };
+  normalizeOldestSceneBPMMultis(current, {
+    timingBPMMulti: -3,
+    bpmMultiFormat: BPM_MULTI_FORMAT,
+  });
+  assert.equal(current.timingBPMMulti, -3);
+});
+
+test("old audio tick values <= 0 keep their fractional meaning", () => {
+  const convert = (value) => {
+    const audio = { tickBPMMulti: value };
+    const source = { tickBPMMulti: value };
+    normalizeOldAudioBPMMultis(audio, source);
+    migrateBPMMultis(audio, source, AUDIO_BPM_MULTI_KEYS);
+    return audio.tickBPMMulti;
+  };
+  assert.equal(convert(0), -1); // 1/2x
+  assert.equal(convert(-2), -2); // 1/4x
+  assert.equal(convert(-8), -3); // 1/10x -> nearest, 1/8x
+  assert.equal(convert(10), 0); // x10 1x unchanged
+  assert.equal(convert(20), 1); // 2x
 });

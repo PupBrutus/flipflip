@@ -1428,6 +1428,11 @@ export function initializeIpcEvents() {
 export function releaseIpcEvents() {
   if (initialized) {
     ipcMain.removeAllListeners();
+    // removeAllListeners() leaves ipcMain.handle() handlers in place, and
+    // registering one twice throws, so drop those too.
+    for (const channel of Object.values(IPC)) {
+      ipcMain.removeHandler(channel);
+    }
   }
 
   initialized = false;

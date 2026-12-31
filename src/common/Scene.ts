@@ -28,6 +28,7 @@ import {
   BPM_MULTI_DEFAULT,
   BPM_MULTI_FORMAT,
   migrateBPMMultis,
+  normalizeOldestSceneBPMMultis,
   SCENE_BPM_MULTI_KEYS,
 } from "./bpmMulti";
 
@@ -405,27 +406,12 @@ export default class Scene implements SceneBase {
     }
 
     // Data from before the exponent format: first the oldest encoding
-    // (<= 0 meant 1/(2 - value)x) to x10, then x10 to exponents. Exponents can
-    // be negative, so this must never run on current data.
-    const legacyBPMMulti =
-      init != null && init.bpmMultiFormat !== BPM_MULTI_FORMAT;
-    if (legacyBPMMulti) {
-      if (this.timingBPMMulti <= 0) {
-        this.timingBPMMulti = -1 * (this.timingBPMMulti - 2);
-      }
-      if (this.transBPMMulti <= 0) {
-        this.transBPMMulti = -1 * (this.transBPMMulti - 2);
-      }
-      if (this.fadeBPMMulti <= 0) {
-        this.fadeBPMMulti = -1 * (this.fadeBPMMulti - 2);
-      }
-      if (this.strobeBPMMulti <= 0) {
-        this.strobeBPMMulti = -1 * (this.strobeBPMMulti - 2);
-      }
-      if (this.strobeDelayBPMMulti <= 0) {
-        this.strobeDelayBPMMulti = -1 * (this.strobeDelayBPMMulti - 2);
-      }
-    }
+    // (<= 0) to x10, then x10 to exponents. Both only touch keys present in
+    // the old data, so defaults (already exponents) are left alone.
+    normalizeOldestSceneBPMMultis(
+      this as unknown as Record<string, unknown>,
+      init as Record<string, unknown> | undefined,
+    );
     migrateBPMMultis(
       this as unknown as Record<string, unknown>,
       init as Record<string, unknown> | undefined,

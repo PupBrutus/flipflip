@@ -5,6 +5,7 @@ import {
   BPM_MULTI_DEFAULT,
   BPM_MULTI_FORMAT,
   migrateBPMMultis,
+  normalizeOldAudioBPMMultis,
 } from "./bpmMulti";
 
 export default class Audio {
@@ -48,6 +49,10 @@ export default class Audio {
     } else if (this.tickMode == "at.scene") {
       this.tickMode = "tf.scene";
     }
+    normalizeOldAudioBPMMultis(
+      this as unknown as Record<string, unknown>,
+      init as Record<string, unknown> | undefined,
+    );
     migrateBPMMultis(
       this as unknown as Record<string, unknown>,
       init as Record<string, unknown> | undefined,

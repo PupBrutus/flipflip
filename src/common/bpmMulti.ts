@@ -61,6 +61,66 @@ export const BPM_MULTI_MARKS = Array.from(
   },
 );
 
+/**
+ * Scene fields that, before the x10 format, could hold the oldest encoding
+ * (<= 0). Upstream FlipFlip converted those with -(value - 2); kept as is.
+ */
+export const OLDEST_SCENE_BPM_MULTI_KEYS = [
+  "timingBPMMulti",
+  "transBPMMulti",
+  "fadeBPMMulti",
+  "strobeBPMMulti",
+  "strobeDelayBPMMulti",
+];
+
+/**
+ * Upstream's oldest-encoding step for scenes, applied only to keys the old
+ * data actually holds: fields filled from this fork's defaults are already
+ * exponents, and 0 (1x) must not be turned into 2 (4x).
+ */
+export function normalizeOldestSceneBPMMultis(
+  target: Record<string, unknown>,
+  source: Record<string, unknown> | undefined | null,
+) {
+  if (source == null || source.bpmMultiFormat === BPM_MULTI_FORMAT) {
+    return;
+  }
+  for (const key of OLDEST_SCENE_BPM_MULTI_KEYS) {
+    const value = target[key];
+    if (
+      typeof source[key] === "number" &&
+      typeof value === "number" &&
+      value <= 0
+    ) {
+      target[key] = -1 * (value - 2);
+    }
+  }
+}
+
+/**
+ * Upstream's audio tick slider (-8..10) showed values <= 0 as 1/(2 - value)x
+ * (0 = 1/2x, -8 = 1/10x). Turns those into the matching x10 value (5, 1) so
+ * migrateBPMMultis then picks the nearest exponent. Old data only.
+ */
+export function normalizeOldAudioBPMMultis(
+  target: Record<string, unknown>,
+  source: Record<string, unknown> | undefined | null,
+) {
+  if (source == null || source.bpmMultiFormat === BPM_MULTI_FORMAT) {
+    return;
+  }
+  for (const key of AUDIO_BPM_MULTI_KEYS) {
+    const value = target[key];
+    if (
+      typeof source[key] === "number" &&
+      typeof value === "number" &&
+      value <= 0
+    ) {
+      target[key] = 10 / (2 - value);
+    }
+  }
+}
+
 /** Converts an old x10 multiplier (10 = 1x) to the nearest exponent. */
 export function legacyBPMMultiToExponent(value: number): number {
   if (!(value > 0)) {
