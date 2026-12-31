@@ -31,6 +31,11 @@ Click to Progress, even while the scene is playing
   * _This only ever applies to the first playlist_
 * `Clone Grid Videos Directly` - when enabled, cloned grid cells will use a copy of the actual video file, instead of a
 canvas. This may improve video framerate, but will remove absolute synchronization.
+* `Hydrus: Render at Screen Size` - (on by default) Hydrus renders still images as JPEGs just large enough to cover 
+your largest screen (never larger than the original), and Hydrus sources start without first fetching every file's 
+details. Ugoira are rendered as animated PNGs; animated GIF/PNG/WebP and videos (MP4, WebM, MKV, MOV) use the original 
+file, and other file types (PDFs, audio...) are skipped. Turn this off to use the original files for everything, as 
+before. Changes apply to sources loaded after the change.
 ---
 * `Prioritize Performance/Loading`
   * `Prioritize Performance` - This mode will prioritize smooth playback, while taking a longer time to load
@@ -110,6 +115,32 @@ on your computer and is never shared with anyone or sent to any server (besides 
 * Click `Configure Piwigo`
 * You should see a Success! message
   * If you see an error message, FlipFlip was not able to establish connection to the server or was unable to authenticate your user.
+
+## Ableton Link
+FlipFlip can join an [Ableton Link](https://www.ableton.com/link/) session on the local network and follow the tempo 
+and beat of DJ software, Ableton Live and other Link apps. FlipFlip only follows the session tempo; it never sets it.
+
+* `Ableton Link` - join the session. While on, every **BPM** timing (image changes, back/forth, strobe, fade in/out, 
+  cross-fade, slide, panning, zoom/move, video parts, captions and the audio tick) uses the session tempo instead of 
+  the audio track's BPM, and repeating changes land on the session's beat grid. See 
+  [Where the tempo comes from](effects.md#where-the-tempo-comes-from).
+  * Under the switch, a status line shows the number of peers, the session tempo and the current beat in the bar 
+    (e.g. `1 peer · 124.0 BPM · beat 3/4`). It shows `Joining…` until Link has started.
+* `Beats per bar` - Link's quantum. It must match the other apps in the session (4 in most software). Grid points are 
+  laid out from the bar's downbeat, which Link lines up across all peers.
+* `Lead` - fires beat-synced changes this many milliseconds early (0-1000), to make up for delay further down the 
+  video chain, such as a capture card or video mixer. Measure that delay, then enter it here.
+
+With Link off, BPM timing works exactly as before.
+
+?> Link finds peers by multicast on the local network. All the devices in the session must be on the same network 
+(subnet), or on networks that pass multicast between them. If the peer count stays at 0, check that first.
+
+?> If the build was made without the Link addon, the switch is disabled and the card says Link is unavailable. 
+Everything else works as normal.
+
+?> Caption scripts keep their own decimal BPM multipliers (see [Caption Script Format](caption_script.md)). With Link 
+on they use the session tempo, but they are not snapped to the beat grid.
 
 ## Watermark
 Enabling this will display a custom watermark during FlipFlip playback. In addition to the watermark text, you can also

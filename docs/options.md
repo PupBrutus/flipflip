@@ -13,8 +13,11 @@ or based on **audio BPM**.
 * **Random**: Changes at a random interval between min & max (ms)
 * **Wave**: Changes at sin wave between min & max (ms).
   * You can modify the rate of change as well. _95-100 is generally recommended_ 
-* **BPM**: Changes at the rate of the BPM of the first audio file
-  * You can change the BPM multiplier to increase/decrease this rate.
+* **BPM** (shown as **Audio BPM**): Changes at the rate of the BPM of the first audio file, or at the session tempo 
+  when [Ableton Link](config.md#ableton-link) is on
+  * You can change the BPM multiplier to increase/decrease this rate: **1x** is one change per beat, **1/4x** one per 
+    bar in 4/4. See [BPM Multiplier](effects.md#bpm-multiplier).
+  * With Link on, changes land on the session's beat grid, so they stay in time with the other Link apps.
 
 <img src="doc_images/timing_ex.gif" alt="Timing Example" class="col-xs-12" style="max-height: 385px">
 
@@ -22,6 +25,7 @@ _An example of **Wave** timing_
 
 #### Back/Forth
 The back/forth feature automatically toggles between the 2 most recent images in a Scene at a set interval. 
+Back/forth has the same timing options as the Scene, including BPM with its own multiplier.
 
 <img src="doc_images/backforth_ex.gif" alt="Back Forth Example" class="col-xs-12" style="max-height: 385px">
 
@@ -109,6 +113,10 @@ This setting overrides Scene timing specifically for animated GIFs.
 This setting overrides Scene timing specifically for videos.
 * **No Change** 
 * **Play Part (Constant)** - Play videos for a certain length
+  * **Part Timing** - **Constant** plays each video for a set time (ms). **Audio BPM** sets the length in beats 
+    instead, with its own **Part BPM Multiplier** (default **1/4x**, one bar in 4/4), separate from the Scene's 
+    timing multiplier. With [Ableton Link](config.md#ableton-link) on, the part ends on the session's beat grid.
+  * As with Constant, if the Scene timing is longer than the part, the Scene timing wins.
 * **Play Part (Random)** - Play videos for a random length (between min and max)
 * **Play At Least** - Play videos for at least this length of time (will play full loops until time period has passed)
 * **Play Full**

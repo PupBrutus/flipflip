@@ -13,6 +13,20 @@
 **Solution:** Disable HDR options (Win+Alt+B).<br/>
 **More info:** [Microsoft Support](https://support.microsoft.com/en-us/windows/what-is-hdr-in-windows-f5fbf5cb-149d-4a0d-8be1-9ed78c68d3b4)
 
+## Ableton Link: 0 peers, or stuck on "Joining…"
+**Cause:** Link finds peers by multicast on the local network. Devices on different subnets (e.g. `192.168.1.x` and 
+`192.168.3.x`) can't see each other unless the router passes multicast between them. A firewall blocking FlipFlip's 
+UDP traffic has the same effect.<br/>
+**Solution:** Put every device in the Link session on the same network, or route multicast between the networks, and 
+allow FlipFlip through the firewall. Then turn [Ableton Link](config.md#ableton-link) off and on again.
+
+## Linux: videos stutter or use a lot of CPU
+**Cause:** Electron decodes video in software on Linux unless hardware decoding is turned on.<br/>
+**Solution:** Start FlipFlip with 
+`--enable-features=AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL,VaapiIgnoreDriverChecks` 
+(add `--ozone-platform=wayland` on Wayland). If the GPU runs out of decoders with many videos, lower **Max in Memory**, 
+**Max in History** and **Max Loading at Once** in [Settings](config.md#player-settings).
+
 ## FlipFlip data storage location
 The FlipFlip data storage location is different for each operating system:
 

@@ -101,6 +101,25 @@ local video/playlist file, add a `Local video/playlsit` and choose the video(s) 
 
 ?> **NOTE:** _Each video/playlist will be weighted as its own source._
 
+#### Hydrus Tag Search
+After you [configure a Hydrus server](config.md#hydrus), you can add a Hydrus search as a source. The dialog lets you 
+choose or create tags, include current and/or pending tags, and pick a sort type.
+
+Files must match **every** tag. For alternatives (files that match any one of several tags), use **OR** in capitals, 
+as in the Hydrus client's own search box:
+* Type the alternatives in quotes with OR between them, e.g. `"blue eyes OR green eyes OR red eyes"`. You can add as 
+  many of these as you like.
+* Or add a tag, then a chip that is just `OR`, then another tag. The two tags become one OR group. Only one lone `OR` 
+  chip fits in a search, so use the quoted form for more groups.
+* Quotes also keep a tag with spaces together. A `-` in front negates a tag; in front of a quoted OR group, it negates 
+  each tag in it.
+* Lower-case `or` is treated as an ordinary tag.
+
+The source is named after its search, e.g. `outdoors,blue eyes OR green eyes`.
+
+?> By default, Hydrus renders still images at screen size, which makes large libraries start and play much faster. 
+See `Hydrus: Render at Screen Size` in [Player Settings](config.md#player-settings).
+
 #### Currently Supported Remote Sources
 
 * <img style="vertical-align: -2px" src="doc_icons/tumblr.svg" alt="Tumblr" width="15" height="15"> Tumblr Blog

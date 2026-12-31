@@ -1,5 +1,21 @@
 # Changelog
 
+#### Unreleased <small>(Ableton Link fork, based on v5.3.0)</small>
+- Add [Ableton Link](config.md#ableton-link): follow the session tempo and beat grid for all BPM timing (beats per bar, 
+  lead for output delay; FlipFlip never sets the tempo)
+- BPM multipliers now go in musical steps from 1/64x to 16x; settings from older versions are converted to the 
+  nearest step, with a backup made first
+- Add Audio BPM part timing for videos (Play Part (Constant)), with its own multiplier
+- Hydrus: render still images at screen size and start sources without a metadata pass 
+  (setting "Hydrus: Render at Screen Size", on by default)
+- Hydrus: OR groups in the source dialog
+- Fix back/forth BPM timing using the strobe delay multiplier
+- Fix the player's full-screen toggle
+- Fix Hydrus filtering always including videos
+- Keep timers and image/video loading running when the player window is covered
+- Add `FLIPFLIP_DATA_DIR` to keep a separate profile (library, settings, caches) for development and testing
+- Build release binaries on each target OS, including Linux arm64
+
 #### v5.3.0 <small>(11/28/2026)</small>
 - Add fade in/out start opacity and end opacity
 - Fix grid video controls

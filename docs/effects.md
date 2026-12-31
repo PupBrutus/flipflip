@@ -9,9 +9,25 @@ FlipFlip effects all share the same types of timings (in ms):
 * **Random**: Occurs at a random interval between min & max (ms)
 * **Wave**: Occurs at sin wave between min & max (ms).
   * You can modify the rate of change as well. _95-100 is generally recommended_ 
-* **BPM**: Occurs at the rate of the BPM of the first audio file
-  * You can change the BPM multiplier to increase/decrease this rate.
+* **BPM** (shown as **Audio BPM**): Occurs at the rate of the BPM of the first audio file, or at the session tempo 
+  when [Ableton Link](config.md#ableton-link) is on
+  * You can change the BPM multiplier to increase/decrease this rate. See [BPM Multiplier](#bpm-multiplier).
 * **With Scene**: Occurs when the image changes
+
+### BPM Multiplier
+The BPM multiplier goes in musical steps that double or halve: **1/64x, 1/32x, 1/16x, 1/8x, 1/4x, 1/2x, 1x, 2x, 4x, 8x, 
+16x**. At **1x** an effect fires once per beat; at **1/4x** once per bar in 4/4; at **1/64x** once every 16 bars; at 
+**16x** sixteen times per beat. Because every step is a power of two, each interval divides (or spans whole) 4/4 bars.
+
+?> Scenes and settings saved by older versions used a multiplier from 0.1x to 10x. They are converted to the nearest 
+step the first time this version loads them, and a backup of your data is made before the conversion.
+
+### Where the tempo comes from
+* **Ableton Link on** (and connected): the session tempo is used, and repeating changes (the next image, back/forth, 
+  strobe and fade in/out pulses) land on the session's beat grid, counted from the bar's downbeat, so they line up 
+  with the other Link apps. The audio track's BPM is ignored, so BPM timing works in scenes without audio.
+* **Link off**: the BPM of the first audio file in the first playlist, as before. With no audio, BPM timing runs at 
+  a default rate instead (image changes use 60 BPM; most effects use 1s).
 
 ?> Advanced users may want to control the **_easing_** of these effects. To enable easing controls, 
 visit [Settings](config.md#player-settings) and enable "Show Adv Easing Controls". A list of easings will appear 
