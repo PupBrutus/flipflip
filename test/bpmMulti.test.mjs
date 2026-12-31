@@ -9,6 +9,7 @@ import {
   legacyBPMMultiToExponent,
   migrateBPMMultis,
   parseEffectBPMMulti,
+  SCENE_BPM_MULTI_KEYS,
 } from "../src/common/bpmMulti.ts";
 
 test("exponents map to powers of two from 1/64x to 16x", () => {
@@ -87,4 +88,14 @@ test("effects strings: exponents pass, old x10 values convert", () => {
   assert.equal(parseEffectBPMMulti("10"), 0);
   assert.equal(parseEffectBPMMulti("50"), 2);
   assert.equal(parseEffectBPMMulti("x"), 0);
+});
+
+test("the video part multiplier is a scene BPM multiplier and is migrated", () => {
+  assert.ok(SCENE_BPM_MULTI_KEYS.includes("videoBPMMulti"));
+  // New scenes get the exponent default (-2 = 1/4x, one bar in 4/4) and
+  // keep it: only keys present in old data are converted.
+  const scene = { videoBPMMulti: -2 };
+  migrateBPMMultis(scene, { timingBPMMulti: 10 }, SCENE_BPM_MULTI_KEYS);
+  assert.equal(scene.videoBPMMulti, -2);
+  assert.equal(bpmMultiLabel(scene.videoBPMMulti), "1/4x");
 });

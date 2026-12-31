@@ -876,10 +876,14 @@ export default class ImagePlayer extends React.Component<
               break;
             }
             case VO.part:
-              video.setAttribute(
-                "duration",
-                this.props.scene.videoTimingConstant.toString(),
-              );
+              // BPM timing is worked out when the clip is shown (advance), so
+              // it lands on the beat (or Link) grid at that moment.
+              if (this.props.scene.videoTimingFunction != TF.bpm) {
+                video.setAttribute(
+                  "duration",
+                  this.props.scene.videoTimingConstant.toString(),
+                );
+              }
               break;
             case VO.partr:
               video.setAttribute(
@@ -1447,9 +1451,21 @@ export default class ImagePlayer extends React.Component<
         }
       }
 
-      const duration = Number.parseFloat(
+      let duration = Number.parseFloat(
         nextImg?.getAttribute("duration") ?? "NaN",
       );
+      if (
+        nextImg instanceof HTMLVideoElement &&
+        this.props.scene.videoOption == VO.part &&
+        this.props.scene.videoTimingFunction == TF.bpm
+      ) {
+        // Play Part on Audio BPM: its own multiplier, independent of the
+        // scene timing. The longer of the two still wins, as for Constant.
+        duration = bpmDelay(
+          bpmMultiFactor(this.props.scene.videoBPMMulti),
+          this.props.currentAudio?.bpm,
+        );
+      }
       if (timeToNextFrame < duration) {
         timeToNextFrame = duration;
       }

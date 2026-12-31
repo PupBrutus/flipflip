@@ -68,6 +68,10 @@ export default class Scene implements SceneBase {
   videoOrientation = OT.original;
   videoOption = VO.none;
   videoTimingConstant = 3000;
+  // Play Part (Constant): TF.constant uses videoTimingConstant, TF.bpm uses
+  // videoBPMMulti (its own multiplier, separate from the scene timing).
+  videoTimingFunction = TF.constant;
+  videoBPMMulti = -2;
   videoTimingMin = 1000;
   videoTimingMax = 3000;
   videoSpeed = 10;

@@ -271,6 +271,8 @@ export class SceneSettings implements SceneSettingsI {
   gifTimingMax = 3000;
   videoOption = VO.none;
   videoTimingConstant = 3000;
+  videoTimingFunction = TF.constant;
+  videoBPMMulti = -2;
   videoTimingMin = 1000;
   videoTimingMax = 3000;
   randomVideoStart = false;

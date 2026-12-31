@@ -28,6 +28,7 @@ export const SCENE_BPM_MULTI_KEYS = [
   "fadeIOBPMMulti",
   "fadeIODelayBPMMulti",
   "panBPMMulti",
+  "videoBPMMulti",
 ];
 
 /** Audio fields holding a BPM multiplier. */
