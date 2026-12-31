@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getBackups, portablePath, saveDir, savePath } from "../utils";
+import { BPM_MULTI_FORMAT } from "../../common/bpmMulti";
 import { cleanBackups } from "../actions";
 import { Route } from "../../common/Route";
 import { TT } from "../../common/const";
@@ -32,6 +33,16 @@ function archiveFile(filePath: string): void {
 }
 
 declare const __APP_VERSION__: string;
+
+/** True for saved data whose BPM multipliers are not exponents yet. */
+function predatesBPMExponents(data: {
+  config?: { defaultScene?: { bpmMultiFormat?: unknown } };
+}): boolean {
+  return (
+    data?.config?.defaultScene != null &&
+    data.config.defaultScene.bpmMultiFormat !== BPM_MULTI_FORMAT
+  );
+}
 
 export default class AppStorage {
   initialState: AppStorageState = defaultInitialState;
@@ -69,8 +80,10 @@ export default class AppStorage {
         console.warn("FOUND OLD SAVE");
       }
 
-      if (data.version != __APP_VERSION__) {
-        // Preserve the existing file - so as not to destroy user's data
+      if (data.version != __APP_VERSION__ || predatesBPMExponents(data)) {
+        // Preserve the existing file - so as not to destroy user's data.
+        // Data from upstream FlipFlip 5.3.0 has the same version but its BPM
+        // multipliers are about to be converted, so keep a copy of it too.
         archiveFile(portableMode ? portablePath : savePath);
       }
 

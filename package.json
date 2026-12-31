@@ -2,6 +2,9 @@
   "name": "flipflip",
   "productName": "flipflip",
   "version": "5.3.0",
+  "workspaces": [
+    "native/link"
+  ],
   "description": "Random slideshow of images. Electron app for Mac/Windows/Linux",
   "main": ".webpack/main/index.cjs",
   "private": true,
@@ -104,7 +107,7 @@
     "wretch": "^1.7.10"
   },
   "optionalDependencies": {
-    "flipflip-link-native": "file:./native/link"
+    "flipflip-link-native": "workspace:*"
   },
   "resolutions": {
     "@types/node": "26",

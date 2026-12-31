@@ -17,18 +17,23 @@ import parseRange from "range-parser";
 // FLIPFLIP_DATA_DIR keeps a separate profile (library, settings and Chromium
 // caches), e.g. for testing a development build next to an installed FlipFlip.
 // It has to be applied before anything reads the paths, so it lives here.
-const dataDirOverride = process.env.FLIPFLIP_DATA_DIR;
+const dataDirOverride = process.env.FLIPFLIP_DATA_DIR
+  ? path.resolve(process.env.FLIPFLIP_DATA_DIR)
+  : undefined;
 if (dataDirOverride) {
-  app.setPath("appData", path.resolve(dataDirOverride));
-  app.setPath("userData", path.join(path.resolve(dataDirOverride), "flipflip"));
+  // app.setPath needs the directory to exist.
+  fs.mkdirSync(path.join(dataDirOverride, "flipflip"), { recursive: true });
+  app.setPath("appData", dataDirOverride);
+  app.setPath("userData", path.join(dataDirOverride, "flipflip"));
 }
 
 export const saveDir = path.join(app.getPath("appData"), "flipflip");
 export const savePath = path.join(saveDir, "data.json");
-export const portablePath = path.join(
-  path.dirname(app.getAppPath()),
-  "data.json",
-);
+// With the override, portable mode stays inside the override directory too,
+// so a test profile never writes to a portable library next to the app.
+export const portablePath = dataDirOverride
+  ? path.join(dataDirOverride, "data.json")
+  : path.join(path.dirname(app.getAppPath()), "data.json");
 
 export function getBackups(): Array<Backup> {
   const files = fs.readdirSync(saveDir);

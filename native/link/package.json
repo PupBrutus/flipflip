@@ -8,11 +8,12 @@
   "private": true,
   "gypfile": true,
   "scripts": {
-    "install": "node-gyp rebuild"
+    "install": "node tools/install.js"
   },
   "files": [
     "index.js",
     "index.d.ts",
+    "tools/install.js",
     "binding.gyp",
     "src",
     "LICENSE.md",

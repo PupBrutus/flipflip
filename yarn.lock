@@ -4623,12 +4623,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"flipflip-link-native@file:./native/link::locator=flipflip%40workspace%3A.":
-  version: 1.0.0
-  resolution: "flipflip-link-native@file:./native/link#./native/link::hash=89e32f&locator=flipflip%40workspace%3A."
-  checksum: 10c0/9c57a89d68944b100b3734982606e9e9a04fcfc821796120e569cb64db0bca81ae8142cee1c6f0a6058566989d86a32128d464302bd726f5cfc11c1564dd022f
-  languageName: node
-  linkType: hard
+"flipflip-link-native@workspace:*, flipflip-link-native@workspace:native/link":
+  version: 0.0.0-use.local
+  resolution: "flipflip-link-native@workspace:native/link"
+  languageName: unknown
+  linkType: soft
 
 "flipflip@workspace:.":
   version: 0.0.0-use.local
@@ -4676,7 +4675,7 @@ __metadata:
     eslint-plugin-react: "npm:^7.37.5"
     file-loader: "npm:^6.2.0"
     file-type: "npm:^16.5.4"
-    flipflip-link-native: "file:./native/link"
+    flipflip-link-native: "workspace:*"
     font-list: "npm:^2.1.0"
     fork-ts-checker-webpack-plugin: "npm:^7.3.0"
     fs-extra: "npm:^9.1.0"
