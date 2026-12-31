@@ -721,6 +721,9 @@ export function getEffects(scene: Scene) {
     scene.panEndAmp,
     scene.panEndPer,
     scene.panEndOv,
+    // video part timing (fork, appended so older strings still parse)
+    Object.values(TF).indexOf(scene.videoTimingFunction),
+    scene.videoBPMMulti,
     // Add future items here
   ];
 
@@ -921,6 +924,15 @@ export function applyEffects(scene: Scene, base64String: string) {
   scene.panEndAmp = Number.parseInt(effects[index++]);
   scene.panEndPer = Number.parseInt(effects[index++]);
   scene.panEndOv = Number.parseInt(effects[index++]);
+  // Video part timing; strings from before it was added end here, so keep
+  // the defaults (Constant, 1/4x) when the fields are missing.
+  const videoTF =
+    index < effects.length
+      ? Object.values(TF)[Number.parseInt(effects[index++])]
+      : undefined;
+  scene.videoTimingFunction = videoTF == TF.bpm ? TF.bpm : TF.constant;
+  scene.videoBPMMulti =
+    index < effects.length ? parseEffectBPMMulti(effects[index++]) : -2;
 
   // Add future items here
 

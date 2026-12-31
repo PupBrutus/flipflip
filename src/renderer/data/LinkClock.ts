@@ -126,10 +126,20 @@ export function bpmDelay(multiplier: number, fallbackBPM?: number): number {
   if (isLinkActive() && multiplier > 0) {
     return msToNextLinkDivision(1 / multiplier);
   }
-  return 60000 / ((fallbackBPM ?? 60) * multiplier);
+  return intervalMs(multiplier, fallbackBPM ?? 60);
+}
+
+/**
+ * One interval at `bpm`, or 0 when there is no usable tempo (an audio track
+ * whose BPM is unset is 0, which would give Infinity and fire timers at
+ * once). Callers treat 0 as "can't work this out" and use their default.
+ */
+function intervalMs(multiplier: number, bpm: number): number {
+  const ms = 60000 / (bpm * multiplier);
+  return Number.isFinite(ms) && ms > 0 ? ms : 0;
 }
 
 /** Length of a BPM-timed animation (a fade, a pan...): one interval. */
 export function bpmDuration(multiplier: number, fallbackBPM?: number): number {
-  return 60000 / ((effectiveBPM(fallbackBPM) ?? 60) * multiplier);
+  return intervalMs(multiplier, effectiveBPM(fallbackBPM) ?? 60);
 }

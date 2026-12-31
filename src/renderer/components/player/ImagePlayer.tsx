@@ -1461,10 +1461,12 @@ export default class ImagePlayer extends React.Component<
       ) {
         // Play Part on Audio BPM: its own multiplier, independent of the
         // scene timing. The longer of the two still wins, as for Constant.
-        duration = bpmDelay(
-          bpmMultiFactor(this.props.scene.videoBPMMulti),
-          this.props.currentAudio?.bpm,
-        );
+        // If there is no usable BPM, default to 1s like the other timings.
+        duration =
+          bpmDelay(
+            bpmMultiFactor(this.props.scene.videoBPMMulti),
+            this.props.currentAudio?.bpm,
+          ) || 1000;
       }
       if (timeToNextFrame < duration) {
         timeToNextFrame = duration;
