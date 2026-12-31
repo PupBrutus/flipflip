@@ -1,0 +1,25 @@
+{
+  "name": "flipflip-link-native",
+  "version": "1.0.0",
+  "description": "Minimal Ableton Link binding (Node-API) used by FlipFlip",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "license": "GPL-2.0-or-later",
+  "private": true,
+  "gypfile": true,
+  "scripts": {
+    "install": "node tools/install.js"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "tools/install.js",
+    "binding.gyp",
+    "src",
+    "LICENSE.md",
+    "vendor/link/include",
+    "vendor/link/modules/asio-standalone/include",
+    "vendor/link/LICENSE.md",
+    "vendor/link/GNU-GPL-v2.0.md"
+  ]
+}

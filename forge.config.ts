@@ -1,5 +1,6 @@
 import type { ForgeConfig } from "@electron-forge/shared-types";
 import { MakerZIP } from "@electron-forge/maker-zip";
+import { AutoUnpackNativesPlugin } from "@electron-forge/plugin-auto-unpack-natives";
 import { WebpackPlugin } from "@electron-forge/plugin-webpack";
 import { FusesPlugin } from "@electron-forge/plugin-fuses";
 import { FuseV1Options, FuseVersion } from "@electron/fuses";
@@ -17,6 +18,8 @@ const config: ForgeConfig = {
   rebuildConfig: {},
   makers: [new MakerZIP({})],
   plugins: [
+    // Native addons (Ableton Link) can't be loaded from inside the asar.
+    new AutoUnpackNativesPlugin({}),
     new WebpackPlugin({
       mainConfig,
       devContentSecurityPolicy:

@@ -151,6 +151,8 @@ export interface SceneBase {
   gifTimingMax: number;
   videoOption: string;
   videoTimingConstant: number;
+  videoTimingFunction: string;
+  videoBPMMulti: number;
   videoTimingMin: number;
   videoTimingMax: number;
   randomVideoStart: boolean;

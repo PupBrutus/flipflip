@@ -5,6 +5,8 @@ import { TF } from "../../../common/const";
 import { getEaseFunction } from "../../data/utils";
 import Scene from "../../../common/Scene";
 import Audio from "../../../common/Audio";
+import { bpmDuration } from "../../data/LinkClock";
+import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 interface CrossFadeProps {
   image: HTMLImageElement | HTMLVideoElement | HTMLIFrameElement;
@@ -57,9 +59,8 @@ export default class CrossFade extends React.Component<CrossFadeProps> {
           ) + this.props.scene.fadeDurationMin;
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.fadeBPMMulti / 10;
-        const bpm = this.props.currentAudio?.bpm ?? 60;
-        fadeDuration = 60000 / (bpm * bpmMulti);
+        const bpmMulti = bpmMultiFactor(this.props.scene.fadeBPMMulti);
+        fadeDuration = bpmDuration(bpmMulti, this.props.currentAudio?.bpm);
         // If we cannot parse this, default to 1s
         if (!fadeDuration) {
           fadeDuration = 1000;

@@ -2,6 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { app, protocol, net, Menu, session } from "electron";
 import { initializeIpcEvents, releaseIpcEvents } from "./IPCEvents";
+import { releaseLink } from "./LinkManager";
+import { fetchHydrusFit } from "./hydrusFit";
+import { isHydrusFitURL } from "../common/hydrusRender";
 import { createMainMenu, createMenuTemplate } from "./MainMenu";
 import { createNewWindow, startScene } from "./WindowManager";
 import {
@@ -90,6 +93,11 @@ app.on("ready", () => {
         }
       }
 
+      // A Hydrus still rendered at screen size (see common/hydrusRender.ts).
+      if (isHydrusFitURL(url)) {
+        return await fetchHydrusFit(url);
+      }
+
       const promise = net.fetch(url);
       if (getSourceType(url) === ST.nimja) {
         const res = await promise;
@@ -159,7 +167,13 @@ app.on("ready", () => {
 // Quit when all windows are closed.
 app.on("window-all-closed", () => {
   releaseIpcEvents();
+  releaseLink();
   app.quit();
 });
 
 app.commandLine.appendSwitch("--autoplay-policy", "no-user-gesture-required");
+// On Windows, Chromium stops drawing (and requestAnimationFrame, which drives
+// the image loader) for a window that other windows cover. A slideshow is
+// often captured (OBS, a capture card) while something else is in front, so
+// keep it running; see also backgroundThrottling in WindowManager.
+app.commandLine.appendSwitch("disable-features", "CalculateNativeWinOcclusion");

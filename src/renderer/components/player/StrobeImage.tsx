@@ -5,6 +5,8 @@ import { TF } from "../../../common/const";
 import { getEaseFunction } from "../../data/utils";
 import Scene from "../../../common/Scene";
 import Audio from "../../../common/Audio";
+import { bpmDuration } from "../../data/LinkClock";
+import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 interface StrobeImageProps {
   scene: Scene;
@@ -49,9 +51,8 @@ export default class StrobeImage extends React.Component<StrobeImageProps> {
           ) + Math.max(this.props.scene.strobeTimeMin, 10);
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.strobeBPMMulti / 10;
-        const bpm = this.props.currentAudio?.bpm ?? 60;
-        duration = 60000 / (bpm * bpmMulti);
+        const bpmMulti = bpmMultiFactor(this.props.scene.strobeBPMMulti);
+        duration = bpmDuration(bpmMulti, this.props.currentAudio?.bpm);
         // If we cannot parse this, default to 1s
         if (!duration) {
           duration = 1000;

@@ -13,6 +13,7 @@ import HydrusAuthResponse from "./common/HydrusAuthResponse";
 import Album from "./renderer/data/piwigo/Album";
 import Tag from "./renderer/data/piwigo/Tag";
 import OpenScriptResponse from "./common/OpenScriptResponse";
+import LinkState, { LinkOptions } from "./common/LinkState";
 
 declare global {
   interface Window {
@@ -75,6 +76,7 @@ declare global {
       setAllwaysOnTop: (alwaysOnTop: boolean) => void;
       setMenuBarVisibility: (showMenu: boolean) => void;
       setFullScreen: (fullScreen: boolean) => void;
+      getFullScreen: () => Promise<boolean>;
       playerMenuSetPlayPause: (play: boolean) => void;
       onPlayerMenuPlayPause: (callback: () => void) => () => void;
       onPlayerMenuHistoryBack: (callback: () => void) => () => void;
@@ -192,6 +194,9 @@ declare global {
       markOffline: (url: string) => Promise<string>;
       getTextFromURL: (url: string) => Promise<string | undefined>;
       getSubtitles: (url: string) => Promise<ArrayBuffer | undefined>;
+      linkConfigure: (options: LinkOptions) => void;
+      linkGetState: () => Promise<LinkState>;
+      onLinkState: (callback: (state: LinkState) => void) => () => void;
     };
   }
 }

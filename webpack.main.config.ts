@@ -43,6 +43,9 @@ export const mainConfig: Configuration = {
   },
   resolve: {
     extensions: [".js", ".ts", ".json"],
+    // The Link addon is a workspace, linked into node_modules. Keep that path
+    // so the asset relocator rule above (node_modules only) copies its binary.
+    symlinks: false,
   },
   devtool: "source-map",
 };

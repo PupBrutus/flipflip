@@ -5,6 +5,8 @@ import { HTF, TF, VTF } from "../../../common/const";
 import { getEaseFunction } from "../../data/utils";
 import Scene from "../../../common/Scene";
 import Audio from "../../../common/Audio";
+import { bpmDuration } from "../../data/LinkClock";
+import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 interface PanningProps {
   togglePan?: boolean;
@@ -451,9 +453,8 @@ export default class Panning extends React.Component<
           ) + Math.max(this.props.scene.panDurationMin, 10);
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.panBPMMulti / 10;
-        const bpm = this.props.currentAudio?.bpm ?? 60;
-        duration = 60000 / (bpm * bpmMulti);
+        const bpmMulti = bpmMultiFactor(this.props.scene.panBPMMulti);
+        duration = bpmDuration(bpmMulti, this.props.currentAudio?.bpm);
         // If we cannot parse this, default to 1s
         if (!duration) {
           duration = 1000;

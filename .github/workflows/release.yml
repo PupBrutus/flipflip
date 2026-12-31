@@ -3,6 +3,8 @@ name: Release
 on:
   release:
     types: [published]
+  # Manual runs build every target and keep the zips as workflow artifacts.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -11,40 +13,66 @@ jobs:
   build:
     runs-on: ${{ matrix.os }}
     strategy:
-        matrix:
-            os: [ubuntu-latest, windows-latest, macos-latest]
-            arch: [x64, arm64]
+      fail-fast: false
+      matrix:
+        # The Ableton Link addon is native code, so each target builds on a
+        # runner of its own OS. Linux arm64 needs a native arm64 runner (no
+        # cross compiler on ubuntu-latest); MSVC and clang cross-compile arm64.
+        include:
+          - os: ubuntu-latest
+            arch: x64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+          - os: windows-latest
+            arch: x64
+          - os: windows-latest
+            arch: arm64
+          - os: macos-latest
+            arch: x64
+          - os: macos-latest
+            arch: arm64
     env:
-      PLATFORM: ${{ matrix.os == 'ubuntu-latest' && 'linux' || (matrix.os == 'windows-latest' && 'win32' || 'darwin') }}
-      PLATFORM_NAME: ${{ matrix.os == 'ubuntu-latest' && 'Linux' || (matrix.os == 'windows-latest' && 'Windows' || 'Mac') }}
+      PLATFORM: ${{ startsWith(matrix.os, 'ubuntu') && 'linux' || (startsWith(matrix.os, 'windows') && 'win32' || 'darwin') }}
+      PLATFORM_NAME: ${{ startsWith(matrix.os, 'ubuntu') && 'Linux' || (startsWith(matrix.os, 'windows') && 'Windows' || 'Mac') }}
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7
-    - name: Set up Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: 26
-    - name: Enable corepack
-      run: corepack enable
-    - name: Enable Yarn
-      run: corepack prepare yarn@stable --activate
-    - name: Install packages
-      run: corepack yarn install
-    - name: Make Release
-      run: corepack yarn make --platform ${{ env.PLATFORM }} --arch ${{ matrix.arch }}
-    - name: Rename Release Asset
-      run: |
-        node -e "
-        const fs = require('fs');
-        const path = require('path');
-        const dir = path.resolve('./out/make/zip/${{ env.PLATFORM }}/${{ matrix.arch }}');
-        const file = fs.readdirSync(dir).find(fn => fn.startsWith('FlipFlip-${{ env.PLATFORM }}-${{ matrix.arch }}-') && fn.endsWith('.zip'));
-        fs.renameSync(path.join(dir, file), path.join(dir, file.replace('${{ env.PLATFORM }}', '${{ env.PLATFORM_NAME }}')));
-        "
-    - name: Upload Release Asset
-      id: upload-release-asset 
-      uses: softprops/action-gh-release@v3
-      with:
-        working_directory: out/make/zip/${{ env.PLATFORM }}/${{ matrix.arch }}
-        files: |
-          FlipFlip-${{ env.PLATFORM_NAME }}-${{ matrix.arch }}-*.zip
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Enable corepack
+        run: corepack enable
+      - name: Enable Yarn
+        run: corepack prepare yarn@stable --activate
+      - name: Install packages
+        run: corepack yarn install
+      - name: Test
+        run: corepack yarn test
+      - name: Make Release
+        run: corepack yarn make --platform ${{ env.PLATFORM }} --arch ${{ matrix.arch }}
+      - name: Rename Release Asset
+        run: |
+          node -e "
+          const fs = require('fs');
+          const path = require('path');
+          const dir = path.resolve('./out/make/zip/${{ env.PLATFORM }}/${{ matrix.arch }}');
+          const file = fs.readdirSync(dir).find(fn => fn.startsWith('FlipFlip-${{ env.PLATFORM }}-${{ matrix.arch }}-') && fn.endsWith('.zip'));
+          fs.renameSync(path.join(dir, file), path.join(dir, file.replace('${{ env.PLATFORM }}', '${{ env.PLATFORM_NAME }}')));
+          "
+      - name: Upload Release Asset
+        if: github.event_name == 'release'
+        id: upload-release-asset
+        uses: softprops/action-gh-release@v3
+        with:
+          working_directory: out/make/zip/${{ env.PLATFORM }}/${{ matrix.arch }}
+          files: |
+            FlipFlip-${{ env.PLATFORM_NAME }}-${{ matrix.arch }}-*.zip
+      - name: Upload Workflow Artifact
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v6
+        with:
+          name: FlipFlip-${{ env.PLATFORM_NAME }}-${{ matrix.arch }}
+          path: out/make/zip/${{ env.PLATFORM }}/${{ matrix.arch }}/*.zip

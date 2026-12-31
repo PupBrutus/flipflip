@@ -1,5 +1,12 @@
 import { TF } from "./const";
 import Tag from "./Tag";
+import {
+  AUDIO_BPM_MULTI_KEYS,
+  BPM_MULTI_DEFAULT,
+  BPM_MULTI_FORMAT,
+  migrateBPMMultis,
+  normalizeOldAudioBPMMultis,
+} from "./bpmMulti";
 
 export default class Audio {
   id: number = 0;
@@ -17,7 +24,9 @@ export default class Audio {
   tickMinDelay: number = 500;
   tickMaxDelay: number = 5000;
   tickSinRate: number = 100;
-  tickBPMMulti: number = 10;
+  tickBPMMulti: number = BPM_MULTI_DEFAULT;
+  // BPM multipliers are exponents (see common/bpmMulti.ts)
+  bpmMultiFormat: number = BPM_MULTI_FORMAT;
   bpm: number = 0;
 
   thumb: string | null = null;
@@ -40,5 +49,14 @@ export default class Audio {
     } else if (this.tickMode == "at.scene") {
       this.tickMode = "tf.scene";
     }
+    normalizeOldAudioBPMMultis(
+      this as unknown as Record<string, unknown>,
+      init as Record<string, unknown> | undefined,
+    );
+    migrateBPMMultis(
+      this as unknown as Record<string, unknown>,
+      init as Record<string, unknown> | undefined,
+      AUDIO_BPM_MULTI_KEYS,
+    );
   }
 }

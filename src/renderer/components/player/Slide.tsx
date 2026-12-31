@@ -5,6 +5,8 @@ import { STF, TF } from "../../../common/const";
 import { getEaseFunction, getRandomNumber } from "../../data/utils";
 import Scene from "../../../common/Scene";
 import Audio from "../../../common/Audio";
+import { bpmDuration } from "../../data/LinkClock";
+import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 interface SlideProps {
   image: HTMLImageElement | HTMLVideoElement | HTMLIFrameElement;
@@ -53,9 +55,8 @@ export default class Slide extends React.Component<SlideProps> {
           ) + this.props.scene.slideDurationMin;
         break;
       case TF.bpm:
-        const bpmMulti = this.props.scene.slideBPMMulti / 10;
-        const bpm = this.props.currentAudio?.bpm ?? 60;
-        slideDuration = 60000 / (bpm * bpmMulti);
+        const bpmMulti = bpmMultiFactor(this.props.scene.slideBPMMulti);
+        slideDuration = bpmDuration(bpmMulti, this.props.currentAudio?.bpm);
         // If we cannot parse this, default to 1s
         if (!slideDuration) {
           slideDuration = 1000;

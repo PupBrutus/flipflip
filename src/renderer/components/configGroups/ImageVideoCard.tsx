@@ -24,7 +24,13 @@ import {
 import VolumeDownIcon from "@mui/icons-material/VolumeDown";
 import VolumeUpIcon from "@mui/icons-material/VolumeUp";
 
-import { GO, IF, OF, OT, SDT, SOF, VO, WF } from "../../../common/const";
+import { GO, IF, OF, OT, SDT, SOF, TF, VO, WF } from "../../../common/const";
+import {
+  BPM_MULTI_MARKS,
+  BPM_MULTI_MAX,
+  BPM_MULTI_MIN,
+  bpmMultiLabel,
+} from "../../../common/bpmMulti";
 import en from "../../../common/en";
 import { SceneBase } from "../../../common/SceneBase";
 import { styled } from "@mui/material/styles";
@@ -66,6 +72,13 @@ class ImageVideoCard<T extends SceneBase> extends React.Component<
       typeof this.props.scene.videoTimingConstant === "number"
         ? this.props.scene.videoTimingConstant
         : 0;
+    const videoBPMMulti =
+      typeof this.props.scene.videoBPMMulti === "number"
+        ? this.props.scene.videoBPMMulti
+        : -2;
+    const partOnBPM =
+      this.props.scene.videoOption == VO.part &&
+      this.props.scene.videoTimingFunction == TF.bpm;
     const videoTimingMin =
       typeof this.props.scene.videoTimingMin === "number"
         ? this.props.scene.videoTimingMin
@@ -386,24 +399,65 @@ class ImageVideoCard<T extends SceneBase> extends React.Component<
                   this.props.scene.videoOption == VO.atLeast)
               }
             >
-              <TextField
-                variant="outlined"
-                label="For"
-                margin="dense"
-                value={videoTimingConstant}
-                onChange={(e) => this.onIntInput("videoTimingConstant", e)}
-                onBlur={(e) => this.blurIntKey("videoTimingConstant", e)}
-                InputProps={{
-                  endAdornment: (
-                    <InputAdornment position="end">ms</InputAdornment>
-                  ),
-                }}
-                inputProps={{
-                  step: 100,
-                  min: 0,
-                  type: "number",
-                }}
-              />
+              <Collapse in={this.props.scene.videoOption == VO.part}>
+                <FullWidthFormControl variant="standard">
+                  <InputLabel>Part Timing</InputLabel>
+                  <Select
+                    variant="standard"
+                    value={this.props.scene.videoTimingFunction ?? TF.constant}
+                    onChange={(e) => this.onInput("videoTimingFunction", e)}
+                  >
+                    {[TF.constant, TF.bpm].map((tf) => (
+                      <MenuItem key={tf} value={tf}>
+                        {en.get(tf)}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FullWidthFormControl>
+              </Collapse>
+              <Collapse in={partOnBPM}>
+                <Typography
+                  variant="caption"
+                  component="div"
+                  color="textSecondary"
+                  sx={{ mt: 1 }}
+                >
+                  Part BPM Multiplier {bpmMultiLabel(videoBPMMulti)}
+                </Typography>
+                <Slider
+                  min={BPM_MULTI_MIN}
+                  max={BPM_MULTI_MAX}
+                  step={null}
+                  marks={BPM_MULTI_MARKS}
+                  value={videoBPMMulti}
+                  onChange={(e, value) =>
+                    this.onSliderChange("videoBPMMulti", e, value)
+                  }
+                  valueLabelDisplay="auto"
+                  valueLabelFormat={bpmMultiLabel}
+                  aria-label="Video part BPM multiplier"
+                />
+              </Collapse>
+              <Collapse in={!partOnBPM}>
+                <TextField
+                  variant="outlined"
+                  label="For"
+                  margin="dense"
+                  value={videoTimingConstant}
+                  onChange={(e) => this.onIntInput("videoTimingConstant", e)}
+                  onBlur={(e) => this.blurIntKey("videoTimingConstant", e)}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">ms</InputAdornment>
+                    ),
+                  }}
+                  inputProps={{
+                    step: 100,
+                    min: 0,
+                    type: "number",
+                  }}
+                />
+              </Collapse>
             </Collapse>
             <Collapse
               in={

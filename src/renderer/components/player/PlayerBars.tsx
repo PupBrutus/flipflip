@@ -1199,9 +1199,7 @@ class PlayerBars extends React.Component<PlayerBarsProps, PlayerBarsState> {
   };
 
   toggleFull = () => {
-    const toggleFull = !this._fullScreen;
-    this.setFullscreen(toggleFull);
-    this.setMenuBarVisibility(toggleFull);
+    this.toggleFullscreen();
   };
 
   historyBack = () => {
@@ -1236,6 +1234,9 @@ class PlayerBars extends React.Component<PlayerBarsProps, PlayerBarsState> {
   setFullscreen(fullScreen: boolean) {
     this._fullScreen = fullScreen;
     window.ipc.setFullScreen(fullScreen);
+    // The menu bar stays inside a full-screen window on Linux: hide it while
+    // full screen, and restore the user's choice when leaving.
+    window.ipc.setMenuBarVisibility(fullScreen ? false : this._showMenu);
   }
 
   buildMenu() {
@@ -1551,7 +1552,14 @@ class PlayerBars extends React.Component<PlayerBarsProps, PlayerBarsState> {
   };
 
   toggleFullscreen = () => {
-    this.setFullscreen(!this._fullScreen);
+    // Toggle from the window's real state: a request can be dropped (some
+    // Wayland compositors ignore one made while the window is being
+    // configured) and the user can leave full screen through the window
+    // manager, so the last value FlipFlip asked for may be wrong.
+    window.ipc
+      .getFullScreen()
+      .then((fullScreen) => this.setFullscreen(!fullScreen))
+      .catch(() => this.setFullscreen(!this._fullScreen));
   };
 
   prevSource = () => {

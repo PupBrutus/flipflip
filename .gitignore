@@ -18,3 +18,8 @@ FlipFlip-linux-ia32/
 .idea/
 .vite/
 .webpack/
+
+# Ableton Link addon build output
+native/link/build/
+# @electron/rebuild output (the addon is a workspace)
+native/link/bin/

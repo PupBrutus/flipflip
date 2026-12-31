@@ -53,6 +53,11 @@ export function createNewWindow() {
     title: "FlipFlip",
     webPreferences: {
       preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
+      // Keep timers and rendering at full rate when the window is covered or
+      // not focused: a slideshow often plays into a capture card, OBS or a
+      // second screen while another window is in front, and Chromium's
+      // background throttling would stretch every timed change to >= 1 s.
+      backgroundThrottling: false,
     },
   });
 

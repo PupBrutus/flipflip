@@ -41,6 +41,12 @@ import { RP, TF } from "../../../common/const";
 import en from "../../../common/en";
 import Audio from "../../../common/Audio";
 import AudioControl from "../player/AudioControl";
+import {
+  BPM_MULTI_MARKS,
+  BPM_MULTI_MAX,
+  BPM_MULTI_MIN,
+  bpmMultiLabel,
+} from "../../../common/bpmMulti";
 
 const styles = (theme: Theme) =>
   createStyles({
@@ -407,22 +413,19 @@ class AudioOptions extends React.Component<
                         color="textSecondary"
                       >
                         BPM Multiplier{" "}
-                        {this.state.audio.tickBPMMulti > 0
-                          ? this.state.audio.tickBPMMulti
-                          : "1 / " + -1 * (this.state.audio.tickBPMMulti - 2)}
-                        x
+                        {bpmMultiLabel(this.state.audio.tickBPMMulti)}
                       </Typography>
                       <Slider
-                        min={-8}
-                        max={10}
+                        min={BPM_MULTI_MIN}
+                        max={BPM_MULTI_MAX}
+                        step={null}
+                        marks={BPM_MULTI_MARKS}
                         defaultValue={this.state.audio.tickBPMMulti}
                         onChangeCommitted={(e, value) =>
                           this.onSourceSliderChange("tickBPMMulti", e, value)
                         }
                         valueLabelDisplay="auto"
-                        valueLabelFormat={(v) =>
-                          v > 0 ? v + "x" : "1/" + -1 * (v - 2) + "x"
-                        }
+                        valueLabelFormat={bpmMultiLabel}
                         aria-labelledby="tick-bpm-multi-slider"
                       />
                     </Collapse>

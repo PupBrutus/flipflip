@@ -24,6 +24,8 @@ import Strobe from "./Strobe";
 import Audio from "../../../common/Audio";
 import GifInfo from "../../../common/GifInfo";
 import content from "./ContentLookup";
+import { bpmDelay } from "../../data/LinkClock";
+import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 interface ImagePlayerProps {
   config: Config;
@@ -376,9 +378,8 @@ export default class ImagePlayer extends React.Component<
         break;
       }
       case TF.bpm: {
-        const bpmMulti = this.props.scene.strobeDelayBPMMulti / 10;
-        const bpm = this.props.currentAudio?.bpm ?? 60;
-        delay = 60000 / (bpm * bpmMulti);
+        const bpmMulti = bpmMultiFactor(this.props.scene.backForthBPMMulti);
+        delay = bpmDelay(bpmMulti, this.props.currentAudio?.bpm);
         // If we cannot parse this, default to 1s
         if (!delay) {
           delay = 1000;
@@ -875,10 +876,14 @@ export default class ImagePlayer extends React.Component<
               break;
             }
             case VO.part:
-              video.setAttribute(
-                "duration",
-                this.props.scene.videoTimingConstant.toString(),
-              );
+              // BPM timing is worked out when the clip is shown (advance), so
+              // it lands on the beat (or Link) grid at that moment.
+              if (this.props.scene.videoTimingFunction != TF.bpm) {
+                video.setAttribute(
+                  "duration",
+                  this.props.scene.videoTimingConstant.toString(),
+                );
+              }
               break;
             case VO.partr:
               video.setAttribute(
@@ -1436,9 +1441,8 @@ export default class ImagePlayer extends React.Component<
           }
           break;
         case TF.bpm: {
-          const bpmMulti = this.props.scene.timingBPMMulti / 10;
-          const bpm = this.props.currentAudio?.bpm ?? 60;
-          timeToNextFrame = 60000 / (bpm * bpmMulti);
+          const bpmMulti = bpmMultiFactor(this.props.scene.timingBPMMulti);
+          timeToNextFrame = bpmDelay(bpmMulti, this.props.currentAudio?.bpm);
           // If we cannot parse this, default to 1s
           if (!timeToNextFrame) {
             timeToNextFrame = 1000;
@@ -1447,9 +1451,23 @@ export default class ImagePlayer extends React.Component<
         }
       }
 
-      const duration = Number.parseFloat(
+      let duration = Number.parseFloat(
         nextImg?.getAttribute("duration") ?? "NaN",
       );
+      if (
+        nextImg instanceof HTMLVideoElement &&
+        this.props.scene.videoOption == VO.part &&
+        this.props.scene.videoTimingFunction == TF.bpm
+      ) {
+        // Play Part on Audio BPM: its own multiplier, independent of the
+        // scene timing. The longer of the two still wins, as for Constant.
+        // If there is no usable BPM, default to 1s like the other timings.
+        duration =
+          bpmDelay(
+            bpmMultiFactor(this.props.scene.videoBPMMulti),
+            this.props.currentAudio?.bpm,
+          ) || 1000;
+      }
       if (timeToNextFrame < duration) {
         timeToNextFrame = duration;
       }

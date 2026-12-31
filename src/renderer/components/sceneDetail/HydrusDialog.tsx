@@ -22,6 +22,7 @@ import withStyles from "@mui/styles/withStyles";
 
 import { AF } from "../../../common/const";
 import LibrarySearch from "../library/LibrarySearch";
+import { buildHydrusTags } from "../../../common/hydrusSearch";
 
 const styles = (theme: Theme) =>
   createStyles({
@@ -116,7 +117,12 @@ class HydrusDialog extends React.Component<
           <Grid container spacing={2} alignItems="center">
             <Grid item xs={12}>
               <DialogContentText id="batch-tag-description">
-                Choose or create tags to add to Hydrus URL
+                Choose or create tags to add to Hydrus URL. Files must match
+                every tag. For alternatives, type them in quotes with OR (in
+                capitals) between them, like &quot;blue eyes OR green eyes OR
+                red eyes&quot;. For a single OR, you can also add a tag, then
+                OR, then another tag. Quotes also keep a tag with spaces
+                together.
               </DialogContentText>
             </Grid>
             <Grid item xs={12}>
@@ -255,7 +261,10 @@ class HydrusDialog extends React.Component<
 
   createAPICall = (e: React.MouseEvent<HTMLButtonElement>) => {
     const { selectedTags } = this.state;
-    const tags = encodeURIComponent(JSON.stringify(selectedTags));
+    // OR chips and "a OR b" chips become Hydrus OR groups (nested lists).
+    const tags = encodeURIComponent(
+      JSON.stringify(buildHydrusTags(selectedTags)),
+    );
     let url = `${this.makeURL()}?tags=${tags}`;
     url += `&include_current_tags=${this.state.includeCurrentTags}`;
     url += `&include_pending_tags=${this.state.includePendingTags}`;

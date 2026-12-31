@@ -28,6 +28,8 @@ import Audio from "../../common/Audio";
 import WeightGroup from "../../common/WeightGroup";
 import Scene from "../../common/Scene";
 import Clip from "../../common/Clip";
+import { bpmDuration, isLinkActive } from "./LinkClock";
+import { parseEffectBPMMulti } from "../../common/bpmMulti";
 
 export function flatten(array: Array<any>) {
   return array.flat(1);
@@ -140,8 +142,8 @@ export function getTimeout(
       timeout = c;
       break;
     case TF.bpm:
-      if (audio) {
-        timeout = 60000 / (audio.bpm * bpmMulti);
+      if (audio || isLinkActive()) {
+        timeout = bpmDuration(bpmMulti, audio?.bpm);
       }
 
       // If we cannot parse this, default to 1s
@@ -719,14 +721,22 @@ export function getEffects(scene: Scene) {
     scene.panEndAmp,
     scene.panEndPer,
     scene.panEndOv,
+    // video part timing (fork, appended so older strings still parse)
+    Object.values(TF).indexOf(scene.videoTimingFunction),
+    scene.videoBPMMulti,
     // Add future items here
   ];
 
-  return Buffer.from(effects.join(",")).toString("base64").slice(0, -1);
+  // Strip only the padding; the old .slice(0, -1) cut real data whenever the
+  // payload needed none.
+  return Buffer.from(effects.join(",")).toString("base64").replace(/=+$/, "");
 }
 
 export function applyEffects(scene: Scene, base64String: string) {
-  base64String += "=";
+  // Restore the padding: old strings lost one "=" (or one data character,
+  // which can't be recovered), new ones lose all of it.
+  base64String = base64String.replace(/=+$/, "");
+  base64String += "=".repeat((4 - (base64String.length % 4)) % 4);
   const effectsString = atob(base64String);
   const effects = effectsString.split(",");
 
@@ -736,14 +746,14 @@ export function applyEffects(scene: Scene, base64String: string) {
   scene.timingMin = Number.parseInt(effects[index++]);
   scene.timingMax = Number.parseInt(effects[index++]);
   scene.timingSinRate = Number.parseInt(effects[index++]);
-  scene.timingBPMMulti = Number.parseInt(effects[index++]);
+  scene.timingBPMMulti = parseEffectBPMMulti(effects[index++]);
   scene.backForth = Number.parseInt(effects[index++]) == 1;
   scene.backForthTF = Object.values(TF)[Number.parseInt(effects[index++])];
   scene.backForthConstant = Number.parseInt(effects[index++]);
   scene.backForthMin = Number.parseInt(effects[index++]);
   scene.backForthMax = Number.parseInt(effects[index++]);
   scene.backForthSinRate = Number.parseInt(effects[index++]);
-  scene.backForthBPMMulti = Number.parseInt(effects[index++]);
+  scene.backForthBPMMulti = parseEffectBPMMulti(effects[index++]);
   scene.imageType = Object.values(IT)[Number.parseInt(effects[index++])];
   scene.backgroundType = Object.values(BT)[Number.parseInt(effects[index++])];
   scene.backgroundColor = effects[index++];
@@ -802,7 +812,7 @@ export function applyEffects(scene: Scene, base64String: string) {
   scene.transDurationMin = Number.parseInt(effects[index++]);
   scene.transDurationMax = Number.parseInt(effects[index++]);
   scene.transSinRate = Number.parseInt(effects[index++]);
-  scene.transBPMMulti = Number.parseInt(effects[index++]);
+  scene.transBPMMulti = parseEffectBPMMulti(effects[index++]);
   scene.transEase = Object.values(EA)[Number.parseInt(effects[index++])];
   scene.transExp = Number.parseInt(effects[index++]);
   scene.transAmp = Number.parseInt(effects[index++]);
@@ -816,7 +826,7 @@ export function applyEffects(scene: Scene, base64String: string) {
   scene.fadeDurationMin = Number.parseInt(effects[index++]);
   scene.fadeDurationMax = Number.parseInt(effects[index++]);
   scene.fadeSinRate = Number.parseInt(effects[index++]);
-  scene.fadeBPMMulti = Number.parseInt(effects[index++]);
+  scene.fadeBPMMulti = parseEffectBPMMulti(effects[index++]);
   scene.fadeEase = Object.values(EA)[Number.parseInt(effects[index++])];
   scene.fadeExp = Number.parseInt(effects[index++]);
   scene.fadeAmp = Number.parseInt(effects[index++]);
@@ -831,7 +841,7 @@ export function applyEffects(scene: Scene, base64String: string) {
   scene.slideDurationMin = Number.parseInt(effects[index++]);
   scene.slideDurationMax = Number.parseInt(effects[index++]);
   scene.slideSinRate = Number.parseInt(effects[index++]);
-  scene.slideBPMMulti = Number.parseInt(effects[index++]);
+  scene.slideBPMMulti = parseEffectBPMMulti(effects[index++]);
   scene.slideEase = Object.values(EA)[Number.parseInt(effects[index++])];
   scene.slideExp = Number.parseInt(effects[index++]);
   scene.slideAmp = Number.parseInt(effects[index++]);
@@ -847,13 +857,13 @@ export function applyEffects(scene: Scene, base64String: string) {
   scene.strobeTimeMin = Number.parseInt(effects[index++]);
   scene.strobeTimeMax = Number.parseInt(effects[index++]);
   scene.strobeSinRate = Number.parseInt(effects[index++]);
-  scene.strobeBPMMulti = Number.parseInt(effects[index++]);
+  scene.strobeBPMMulti = parseEffectBPMMulti(effects[index++]);
   scene.strobeDelayTF = Object.values(TF)[Number.parseInt(effects[index++])];
   scene.strobeDelay = Number.parseInt(effects[index++]);
   scene.strobeDelayMin = Number.parseInt(effects[index++]);
   scene.strobeDelayMax = Number.parseInt(effects[index++]);
   scene.strobeDelaySinRate = Number.parseInt(effects[index++]);
-  scene.strobeDelayBPMMulti = Number.parseInt(effects[index++]);
+  scene.strobeDelayBPMMulti = parseEffectBPMMulti(effects[index++]);
   scene.strobeColorType = Object.values(SC)[Number.parseInt(effects[index++])];
   scene.strobeColor = effects[index++];
   scene.strobeColorSet = effects[index++].split("|");
@@ -870,13 +880,13 @@ export function applyEffects(scene: Scene, base64String: string) {
   scene.fadeIODurationMin = Number.parseInt(effects[index++]);
   scene.fadeIODurationMax = Number.parseInt(effects[index++]);
   scene.fadeIOSinRate = Number.parseInt(effects[index++]);
-  scene.fadeIOBPMMulti = Number.parseInt(effects[index++]);
+  scene.fadeIOBPMMulti = parseEffectBPMMulti(effects[index++]);
   scene.fadeIODelayTF = Object.values(TF)[Number.parseInt(effects[index++])];
   scene.fadeIODelay = Number.parseInt(effects[index++]);
   scene.fadeIODelayMin = Number.parseInt(effects[index++]);
   scene.fadeIODelayMax = Number.parseInt(effects[index++]);
   scene.fadeIODelaySinRate = Number.parseInt(effects[index++]);
-  scene.fadeIODelayBPMMulti = Number.parseInt(effects[index++]);
+  scene.fadeIODelayBPMMulti = parseEffectBPMMulti(effects[index++]);
   scene.fadeIOStartEase = Object.values(EA)[Number.parseInt(effects[index++])];
   scene.fadeIOStartExp = Number.parseInt(effects[index++]);
   scene.fadeIOStartAmp = Number.parseInt(effects[index++]);
@@ -894,7 +904,7 @@ export function applyEffects(scene: Scene, base64String: string) {
   scene.panDurationMin = Number.parseInt(effects[index++]);
   scene.panDurationMax = Number.parseInt(effects[index++]);
   scene.panSinRate = Number.parseInt(effects[index++]);
-  scene.panBPMMulti = Number.parseInt(effects[index++]);
+  scene.panBPMMulti = parseEffectBPMMulti(effects[index++]);
   scene.panHorizTransType =
     Object.values(HTF)[Number.parseInt(effects[index++])];
   scene.panHorizTransImg = Number.parseInt(effects[index++]) == 1;
@@ -919,6 +929,15 @@ export function applyEffects(scene: Scene, base64String: string) {
   scene.panEndAmp = Number.parseInt(effects[index++]);
   scene.panEndPer = Number.parseInt(effects[index++]);
   scene.panEndOv = Number.parseInt(effects[index++]);
+  // Video part timing; strings from before it was added end here, so keep
+  // the defaults (Constant, 1/4x) when the fields are missing.
+  const videoTF =
+    index < effects.length
+      ? Object.values(TF)[Number.parseInt(effects[index++])]
+      : undefined;
+  scene.videoTimingFunction = videoTF == TF.bpm ? TF.bpm : TF.constant;
+  scene.videoBPMMulti =
+    index < effects.length ? parseEffectBPMMulti(effects[index++]) : -2;
 
   // Add future items here
 

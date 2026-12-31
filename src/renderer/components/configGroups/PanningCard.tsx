@@ -24,6 +24,13 @@ import en from "../../../common/en";
 import Audio from "../../../common/Audio";
 import { SceneBase } from "../../../common/SceneBase";
 import { styled } from "@mui/material/styles";
+import { isLinkActive } from "../../data/LinkClock";
+import {
+  BPM_MULTI_MARKS,
+  BPM_MULTI_MAX,
+  BPM_MULTI_MIN,
+  bpmMultiLabel,
+} from "../../../common/bpmMulti";
 
 const FullWidthCollapse = styled(Collapse)(() => ({
   width: "100%",
@@ -150,10 +157,11 @@ class PanningCard<T extends SceneBase> extends React.Component<
       repeat: string;
     }[];
     const hasBPM =
-      !!playlists &&
-      playlists.length &&
-      playlists[0].audios.length &&
-      playlists[0].audios[0].bpm;
+      (!!playlists &&
+        playlists.length &&
+        playlists[0].audios.length &&
+        playlists[0].audios[0].bpm) ||
+      isLinkActive();
     return (
       <Grid
         container
@@ -710,17 +718,19 @@ class PanningCard<T extends SceneBase> extends React.Component<
                     component="div"
                     color="textSecondary"
                   >
-                    BPM Multiplier {this.props.scene.panBPMMulti / 10}x
+                    BPM Multiplier {bpmMultiLabel(this.props.scene.panBPMMulti)}
                   </Typography>
                   <Slider
-                    min={1}
-                    max={100}
+                    min={BPM_MULTI_MIN}
+                    max={BPM_MULTI_MAX}
+                    step={null}
+                    marks={BPM_MULTI_MARKS}
                     defaultValue={panBPMMulti}
                     onChangeCommitted={(e, value) =>
                       this.onSliderChange("panBPMMulti", e, value)
                     }
                     valueLabelDisplay="auto"
-                    valueLabelFormat={(v) => v / 10 + "x"}
+                    valueLabelFormat={bpmMultiLabel}
                     aria-labelledby="pan-bpm-multi-slider"
                   />
                 </FullWidthCollapse>

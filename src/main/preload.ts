@@ -5,6 +5,7 @@ import Config from "../common/Config";
 import AuthResponse from "../common/AuthResponse";
 import LibrarySource from "../common/LibrarySource";
 import Audio from "../common/Audio";
+import LinkState, { LinkOptions } from "../common/LinkState";
 
 contextBridge.exposeInMainWorld("ipc", {
   platform: () => process.platform,
@@ -168,6 +169,7 @@ contextBridge.exposeInMainWorld("ipc", {
     ipcRenderer.send(IPC.setMenuBarVisibility, showMenu),
   setFullScreen: (fullScreen: boolean) =>
     ipcRenderer.send(IPC.setFullScreen, fullScreen),
+  getFullScreen: () => ipcRenderer.invoke(IPC.getFullScreen),
   playerMenuSetPlayPause: (play: boolean) =>
     ipcRenderer.send(IPC.playerMenuSetPlayPause, play),
   copyImageToClipboard: (sourceURL: string) =>
@@ -339,4 +341,13 @@ contextBridge.exposeInMainWorld("ipc", {
   markOffline: (url: string) => ipcRenderer.invoke(IPC.markOffline, url),
   getTextFromURL: (url: string) => ipcRenderer.invoke(IPC.getTextFromURL, url),
   getSubtitles: (url: string) => ipcRenderer.invoke(IPC.getSubtitles, url),
+  linkConfigure: (options: LinkOptions) =>
+    ipcRenderer.send(IPC.linkConfigure, options),
+  linkGetState: () => ipcRenderer.invoke(IPC.linkGetState),
+  onLinkState: (callback: (state: LinkState) => void) => {
+    const listener = (_event: IpcRendererEvent, state: LinkState) =>
+      callback(state);
+    ipcRenderer.on(IPC.linkState, listener);
+    return () => ipcRenderer.off(IPC.linkState, listener);
+  },
 });

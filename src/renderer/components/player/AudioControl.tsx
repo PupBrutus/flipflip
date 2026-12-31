@@ -31,6 +31,8 @@ import { RP, TF } from "../../../common/const";
 import { proxyAudio } from "../../../common/utils";
 import Audio from "../../../common/Audio";
 import SoundTick from "./SoundTick";
+import { bpmDelay } from "../../data/LinkClock";
+import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 const styles = (theme: Theme) =>
   createStyles({
@@ -359,8 +361,8 @@ class AudioControl extends React.Component<
           timeout = this.props.audio.tickDelay;
           break;
         case TF.bpm:
-          const bpmMulti = this.props.audio.tickBPMMulti / 10;
-          timeout = 60000 / (this.props.audio.bpm * bpmMulti);
+          const bpmMulti = bpmMultiFactor(this.props.audio.tickBPMMulti);
+          timeout = bpmDelay(bpmMulti, this.props.audio.bpm);
           // If we cannot parse this, default to 1s
           if (!timeout) {
             timeout = 1000;
