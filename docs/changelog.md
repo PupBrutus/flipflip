@@ -6,6 +6,7 @@
 - Add [Fosfora audio analysis](config.md#fosfora-audio-analysis): listen to Fosfora's OSC output, time BPM changes by 
   the beat Fosfora hears (ahead of Link), and [Audio mappings](effects.md#audio-mappings-fosfora) that map its values 
   and beat pulses onto zoom, rotation, shift, colour, blur and opacity (all off by default)
+- Image changes can also be triggered by a kick, onset, beat, beat 1 or drop from Fosfora ([Also change on](options.md))
 - BPM multipliers now go in musical steps from 1/64x to 16x; settings from older versions are converted to the 
   nearest step, with a backup made first
 - Add Audio BPM part timing for videos (Play Part (Constant)), with its own multiplier

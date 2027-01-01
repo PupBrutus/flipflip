@@ -25,6 +25,8 @@ import Audio from "../../../common/Audio";
 import GifInfo from "../../../common/GifInfo";
 import content from "./ContentLookup";
 import { bpmDelay } from "../../data/BeatClock";
+import { onFosforaFrame } from "../../data/FosforaClock";
+import { TriggerDetector } from "../../../common/fosforaTriggers";
 import { bpmMultiFactor } from "../../../common/bpmMulti";
 
 interface ImagePlayerProps {
@@ -96,6 +98,9 @@ export default class ImagePlayer extends React.Component<
   _count: number = 0;
   _nextSourceIndex: Map<string, number> = new Map<string, number>();
   _timeout?: number;
+  _fosforaUnsubscribe?: () => void;
+  _fosforaDetector?: TriggerDetector;
+  _fosforaKey?: string;
   _waitTimeouts: Array<number> = [];
   _imgLoadTimeouts: Array<number> = [];
   _toggleStrobe: boolean = false;
@@ -250,12 +255,15 @@ export default class ImagePlayer extends React.Component<
         this.delete();
       };
     }
+    this._fosforaUnsubscribe = onFosforaFrame(this.onFosforaFrame);
     this._animationFrameHandle = requestAnimationFrame(this.animationFrame);
     this.startFetchLoops(this.props.config.displaySettings.maxLoadingAtOnce);
     this.start();
   }
 
   componentWillUnmount() {
+    this._fosforaUnsubscribe?.();
+    this._fosforaUnsubscribe = undefined;
     if (this._animationFrameHandle != null) {
       cancelAnimationFrame(this._animationFrameHandle);
     }
@@ -1264,6 +1272,40 @@ export default class ImagePlayer extends React.Component<
   }
 
   _strictCheckCount = 0;
+  /**
+   * Fosfora interlink: change the image when the scene's Fosfora event
+   * happens. Like a manual advance, the scene's own timer restarts from here,
+   * so it works as the longest time without a change.
+   */
+  onFosforaFrame = (frame: { at: number; audio: Record<string, number> }) => {
+    const scene = this.props.scene;
+    const kind = scene.fosforaTrigger;
+    if (!kind) {
+      this._fosforaDetector = undefined;
+      return;
+    }
+    const key = `${kind}|${scene.fosforaTriggerThreshold}|${scene.fosforaTriggerMinMs}`;
+    if (!this._fosforaDetector || this._fosforaKey !== key) {
+      this._fosforaDetector = new TriggerDetector(
+        kind,
+        Number(scene.fosforaTriggerThreshold ?? 0.5),
+        Number(scene.fosforaTriggerMinMs ?? 250),
+      );
+      this._fosforaKey = key;
+    }
+    if (
+      this._fosforaDetector.push(frame.at, frame.audio) &&
+      this.props.isPlaying &&
+      this.props.hasStarted &&
+      this.props.historyOffset == 0
+    ) {
+      if (this._timeout != null) {
+        window.clearTimeout(this._timeout);
+      }
+      this.advance(false, true);
+    }
+  };
+
   advance = (force = false, schedule = true) => {
     // bail if dead
     if (!(

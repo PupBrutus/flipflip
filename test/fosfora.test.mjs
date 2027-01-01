@@ -304,3 +304,60 @@ test("saved mappings are sanitized", () => {
   assert.equal(out[1].curve, 1);
   assert.deepEqual(sanitizeMappings("nope"), []);
 });
+
+// ---------- triggers ----------
+
+import { TriggerDetector } from "../src/common/fosforaTriggers.ts";
+
+test("a level trigger fires on the rise, re-arms after falling, respects the gap", () => {
+  const d = new TriggerDetector("kick", 0.5, 100);
+  const feed = (at, kick) => d.push(at, { kick });
+  assert.equal(feed(0, 0.2), false);
+  assert.equal(feed(30, 0.6), true, "rises through the threshold");
+  assert.equal(feed(60, 0.9), false, "still high: no repeat");
+  assert.equal(feed(90, 0.4), false, "not below the re-arm level yet");
+  assert.equal(feed(120, 0.3), false, "re-armed");
+  assert.equal(feed(150, 0.7), true, "fires again");
+  assert.equal(feed(180, 0.1), false);
+  assert.equal(feed(200, 0.8), false, "inside the 100 ms gap");
+});
+
+test("a count trigger fires when Fosfora's count goes up", () => {
+  const d = new TriggerDetector("drop", 0.5, 0);
+  assert.equal(d.push(0, { drop_count: 9 }), false, "baseline");
+  assert.equal(d.push(30, { drop_count: 9 }), false);
+  assert.equal(d.push(60, { drop_count: 10 }), true);
+  assert.equal(d.push(90, { drop_count: 10 }), false);
+  assert.equal(d.push(120, { drop_count: 2 }), false, "Fosfora restarted");
+  assert.equal(d.push(150, { drop_count: 3 }), true);
+  assert.equal(d.push(180, {}), false, "value missing");
+  assert.equal(new TriggerDetector("nope", 0.5, 0).push(0, { kick: 1 }), false);
+});
+
+test("on the real feed: beat and downbeat counts fire at Fosfora's rate", () => {
+  const rows = readFileSync(
+    new URL("./fixtures/fosfora-osc-60s.jsonl", import.meta.url),
+    "utf8",
+  )
+    .trim()
+    .split("\n")
+    .map((l) => JSON.parse(l));
+  const beat = new TriggerDetector("beat", 0.5, 0);
+  const bar = new TriggerDetector("downbeat", 0.5, 0);
+  let beats = 0;
+  let bars = 0;
+  for (const r of rows) {
+    if (beat.push(r.t, r)) beats++;
+    if (bar.push(r.t, r)) bars++;
+  }
+  const secs = (rows[rows.length - 1].t - rows[0].t) / 1000;
+  // ~197 BPM: about 3.3 beats/s; bars a quarter or third of that.
+  assert.ok(
+    beats / secs > 2.5 && beats / secs < 3.6,
+    `${beats / secs} beats/s`,
+  );
+  assert.ok(
+    bars > beats / 5 && bars < beats / 2.5,
+    `${bars} bars for ${beats} beats`,
+  );
+});

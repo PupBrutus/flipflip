@@ -140,6 +140,11 @@ export class SceneSettings implements SceneSettingsI {
   timingBPMMulti = BPM_MULTI_DEFAULT;
   // BPM multipliers are exponents (see common/bpmMulti.ts)
   bpmMultiFormat = BPM_MULTI_FORMAT;
+  // Fosfora interlink: also change the image on a kick, onset, beat, beat 1
+  // or drop ("" = off).
+  fosforaTrigger = "";
+  fosforaTriggerThreshold = 0.5;
+  fosforaTriggerMinMs = 250;
   backForth = false;
   backForthTF = TF.constant;
   backForthConstant = 1000;

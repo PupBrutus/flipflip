@@ -38,6 +38,7 @@ import ColorSetPicker from "../config/ColorSetPicker";
 import MultiSceneSelect from "./MultiSceneSelect";
 import { areWeightsValid } from "../../data/utils";
 import Audio from "../../../common/Audio";
+import { FOSFORA_TRIGGERS } from "../../../common/fosforaTriggers";
 import SceneGrid from "../../../common/SceneGrid";
 import { SceneBase } from "../../../common/SceneBase";
 import { styled } from "@mui/material/styles";
@@ -369,6 +370,90 @@ class SceneOptionCard<T extends SceneBase> extends React.Component<
               </Grid>
             </Grid>
           </FullWidthCollapse>
+        </Grid>
+        <Grid item xs={12}>
+          <Grid container spacing={2} alignItems="center">
+            <Grid item xs={12} sm={this.props.sidebar ? 12 : 4}>
+              <Tooltip
+                disableInteractive
+                title="Fosfora interlink (Settings → Fosfora audio analysis): also change the image when this happens in the music. The timing above restarts after each change, so it becomes the longest time without one. Triggered changes come slightly after the sound; for changes exactly on the beat, use BPM timing on Fosfora's beat."
+              >
+                <FormControl variant="standard" fullWidth>
+                  <InputLabel>Also change on (Fosfora)</InputLabel>
+                  <Select
+                    variant="standard"
+                    value={this.props.scene.fosforaTrigger ?? ""}
+                    onChange={(e) => this.onInput("fosforaTrigger", e)}
+                  >
+                    <MenuItem value="">Off</MenuItem>
+                    {Object.entries(FOSFORA_TRIGGERS).map(([key, info]) => (
+                      <MenuItem key={key} value={key}>
+                        {info.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Tooltip>
+            </Grid>
+            {!!this.props.scene.fosforaTrigger &&
+              !!FOSFORA_TRIGGERS[this.props.scene.fosforaTrigger]?.level && (
+                <Grid item xs={6} sm={this.props.sidebar ? 6 : 4}>
+                  <Tooltip
+                    disableInteractive
+                    title="How strong the hit must be, 0 to 1. Lower fires on softer hits."
+                  >
+                    <TextField
+                      variant="standard"
+                      label="Threshold"
+                      type="number"
+                      key={`thr-${this.props.scene.fosforaTriggerThreshold}`}
+                      defaultValue={
+                        this.props.scene.fosforaTriggerThreshold ?? 0.5
+                      }
+                      onBlur={(e) => {
+                        const v = Number(e.target.value);
+                        if (Number.isFinite(v))
+                          this.changeKey(
+                            "fosforaTriggerThreshold",
+                            Math.max(0.01, Math.min(1, v)),
+                          );
+                      }}
+                      inputProps={{ step: 0.05, min: 0.01, max: 1 }}
+                    />
+                  </Tooltip>
+                </Grid>
+              )}
+            {!!this.props.scene.fosforaTrigger && (
+              <Grid item xs={6} sm={this.props.sidebar ? 6 : 4}>
+                <Tooltip
+                  disableInteractive
+                  title="Never change more often than this, however busy the music."
+                >
+                  <TextField
+                    variant="standard"
+                    label="At most every"
+                    type="number"
+                    key={`gap-${this.props.scene.fosforaTriggerMinMs}`}
+                    defaultValue={this.props.scene.fosforaTriggerMinMs ?? 250}
+                    onBlur={(e) => {
+                      const v = Number(e.target.value);
+                      if (Number.isFinite(v))
+                        this.changeKey(
+                          "fosforaTriggerMinMs",
+                          Math.max(0, Math.round(v)),
+                        );
+                    }}
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">ms</InputAdornment>
+                      ),
+                    }}
+                    inputProps={{ step: 50, min: 0 }}
+                  />
+                </Tooltip>
+              </Grid>
+            )}
+          </Grid>
         </Grid>
         <Grid item xs={12}>
           <Divider />

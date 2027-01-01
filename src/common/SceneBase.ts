@@ -12,6 +12,12 @@ export interface SceneBase {
   timingMax: number;
   timingSinRate: number;
   timingBPMMulti: number;
+  /** Fosfora interlink: also change the image on this event ("" = off). */
+  fosforaTrigger: string;
+  /** Level (0..1) a kick or onset must reach. */
+  fosforaTriggerThreshold: number;
+  /** Minimum time between triggered changes, ms. */
+  fosforaTriggerMinMs: number;
   backForth: boolean;
   backForthTF: string;
   backForthConstant: number;

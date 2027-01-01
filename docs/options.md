@@ -18,6 +18,13 @@ or based on **audio BPM**.
   * You can change the BPM multiplier to increase/decrease this rate: **1x** is one change per beat, **1/4x** one per 
     bar in 4/4. See [BPM Multiplier](effects.md#bpm-multiplier).
   * With Link on, changes land on the session's beat grid, so they stay in time with the other Link apps.
+* **Also change on (Fosfora)**: with [Fosfora audio analysis](config.md#fosfora-audio-analysis) on, the image also 
+  changes on a kick, an onset (any hit), a beat, beat 1 or a drop that Fosfora detects. The timing above restarts 
+  after each change, so it becomes the longest time without one.
+  * **Threshold** (kick and onset): how strong a hit must be, 0 to 1.
+  * **At most every**: the shortest time between triggered changes.
+  * Triggered changes come slightly after the sound (Fosfora's detection plus the network). For changes exactly on the 
+    beat, use **BPM** timing with "Time BPM changes by Fosfora's beat".
 
 <img src="doc_images/timing_ex.gif" alt="Timing Example" class="col-xs-12" style="max-height: 385px">
 
