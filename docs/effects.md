@@ -28,6 +28,8 @@ step the first time this version loads them, and a backup of your data is made b
   with the other Link apps. The audio track's BPM is ignored, so BPM timing works in scenes without audio.
 * **Link off**: the BPM of the first audio file in the first playlist, as before. With no audio, BPM timing runs at 
   a default rate instead (image changes use 60 BPM; most effects use 1s).
+* **Fosfora's beat** ([Settings → Fosfora audio analysis](config.md#fosfora-audio-analysis), "Time BPM changes by 
+  Fosfora's beat"): the beat Fosfora hears in the music, ahead of Link, with the same grid behaviour.
 
 ?> Advanced users may want to control the **_easing_** of these effects. To enable easing controls, 
 visit [Settings](config.md#player-settings) and enable "Show Adv Easing Controls". A list of easings will appear 
@@ -142,3 +144,19 @@ changes.
         <div>Using the <b>Linear</b> easing for start and the <b>Bounce Out</b> easing for end</div>
     </div>
 </div>
+
+## Audio mappings (Fosfora)
+With [Fosfora audio analysis](config.md#fosfora-audio-analysis) on, a scene can map Fosfora's values onto the 
+whole picture (images, videos and overlays). Each mapping follows one value and changes one thing:
+* **Follow**: a beat pulse, bar pulse (beat 1) or drop pulse (timed from the beat clock, so they use the lead), a beat 
+  or bar ramp (0→1), or one of Fosfora's values: level, kick, onset, the seven bands, spectral flux, brightness, 
+  loudness, build-up, percussive/harmonic energy, stereo width, pan.
+* **Change**: zoom, rotate, shift left/right or up/down, brightness, contrast, saturation, hue shift, blur, invert or 
+  opacity.
+* **At 0 / At 1**: the amount when the value is at 0 and at its peak. With no Fosfora signal every mapping eases back 
+  to its "At 0" amount.
+* **Rise / Fall**: smoothing in ms as the value rises and falls (0 follows it at once).
+* **Curve**: 1 is straight; below 1 boosts small values, above 1 leaves only the peaks.
+
+Several mappings can change the same thing: zooms, brightness, contrast, saturation and opacity multiply, shifts, 
+rotation and hue add, blur and invert take the largest.

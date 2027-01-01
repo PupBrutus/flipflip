@@ -3,6 +3,9 @@
 #### Unreleased <small>(Ableton Link fork, based on v5.3.0)</small>
 - Add [Ableton Link](config.md#ableton-link): follow the session tempo and beat grid for all BPM timing (beats per bar, 
   lead for output delay; FlipFlip never sets the tempo)
+- Add [Fosfora audio analysis](config.md#fosfora-audio-analysis): listen to Fosfora's OSC output, time BPM changes by 
+  the beat Fosfora hears (ahead of Link), and [Audio mappings](effects.md#audio-mappings-fosfora) that map its values 
+  and beat pulses onto zoom, rotation, shift, colour, blur and opacity (all off by default)
 - BPM multipliers now go in musical steps from 1/64x to 16x; settings from older versions are converted to the 
   nearest step, with a backup made first
 - Add Audio BPM part timing for videos (Play Part (Constant)), with its own multiplier

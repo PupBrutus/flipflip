@@ -148,6 +148,34 @@ Everything else works as normal.
 ?> Caption scripts keep their own decimal BPM multipliers (see [Caption Script Format](caption_script.md)). With Link 
 on they use the session tempo, but they are not snapped to the beat grid.
 
+## Fosfora audio analysis
+FlipFlip can listen to [Fosfora](https://github.com/kevinraymond/fosfora)'s audio analysis (its OSC output) and use 
+the beat Fosfora hears in the music, instead of a Link session's grid, and map Fosfora's values onto the picture 
+([Audio mappings](effects.md#audio-mappings-fosfora)). FlipFlip only listens; it sends nothing to Fosfora. All of it is off 
+by default.
+
+In Fosfora, turn on OSC output and set its host to this computer and its port to the one below (OSC → output; it 
+sends about 20-30 times a second).
+
+* `Fosfora audio analysis` - listen for Fosfora on UDP. The line below says what is heard, e.g. 
+  `21 ticks/s from 192.168.1.153 · Reliquary · 196.9 BPM · beat 2/4 · ±9 ms`: the sender, Fosfora's effect, the 
+  tempo and beat, and how much the beat's timing jitters.
+* `Listen on port` - the UDP port (default 9101).
+* `Only from (IP)` - accept packets only from Fosfora's machine. Empty accepts any sender.
+* `Time BPM changes by Fosfora's beat` - every **BPM** timing follows Fosfora's beat, ahead of Ableton Link. While 
+  Fosfora isn't locked on a beat (or goes quiet), timing falls back to Link, then to the audio track's BPM.
+* `Beats per bar` - the bar for FlipFlip's grid.
+* `Lead` - fire beat-synced changes and pulses this many ms early, for delay on the way to the screen. FlipFlip's own 
+  image change takes ~20-25 ms; if FlipFlip's output reaches Fosfora through a capture card, add that path's delay.
+* `Fosfora's beat 1` - take beat 1 from Fosfora's downbeat detection. Fosfora guesses it from accents: often right on 
+  4/4 dance music, arbitrary on an even click, and it can change its mind about the meter. FlipFlip only moves its bar 
+  after Fosfora has agreed for several seconds. Off: beat 1 is wherever `Set beat 1` puts it.
+* `Set beat 1` / `Reset` - as for Link: click (or press `1` in the player) on the music's beat 1.
+
+?> Fosfora's beat comes from its own beat tracker, so it follows tempo changes in the music with no Link session at 
+all. How steady it is depends on the music: on clear dance beats expect changes within a few tens of ms of Fosfora's 
+beat; Fosfora's grid itself wanders by tens of ms as it corrects.
+
 ## Watermark
 Enabling this will display a custom watermark during FlipFlip playback. In addition to the watermark text, you can also
 select which corner it appears in, as well as font family, size, and color.
